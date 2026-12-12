@@ -1,0 +1,26 @@
+{
+      "name": "mwm-v1-joint-01",
+      "data": "artifacts/datasets/msp-v-10000.pt",
+      "checkpoint": "artifacts/experiments/dx03-neural-ode/dynamics/best.pt",
+      "output": "artifacts/experiments/mwm-v1-joint-01/joint",
+      "device": "auto",
+      "training": {
+        "epochs": 2,
+        "batch_size": 64,
+        "patience": 10,
+        "gradient_clip": 1.0,
+        "weight_decay": 0.0001
+      },
+      "optimizer": {
+        "encoder_lr": 0.00001,
+        "dynamics_lr": 0.00003,
+        "decoder_lr": 0.0001
+      },
+      "loss": {
+        "lambda_obs": 0.2,
+        "lambda_dyn": 0.5,
+        "lambda_pred": 1.0,
+        "mask_ratio": 0.2,
+        "clinical_decay": 0.5
+      }
+    }
