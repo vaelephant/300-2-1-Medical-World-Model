@@ -8,6 +8,7 @@ import {
   fetchHistory,
 } from "../lib/api"
 
+import UncertaintyTrainingMonitor from "../components/UncertaintyTrainingMonitor"
 import UncertaintyEvaluation from "../components/UncertaintyEvaluation"
 import CalibrationEvaluation from "../components/CalibrationEvaluation"
 import MetricCard from "../components/MetricCard"
@@ -24,6 +25,10 @@ const tabs = [
   "Configuration",
   "Artifacts",
 ] as const
+
+function fmtPct(value: number | null | undefined) {
+  return value == null ? "—" : (value * 100).toFixed(2) + "%"
+}
 
 function fmt(value: number | null | undefined) {
   return value == null
@@ -75,6 +80,7 @@ export default function TrainingPage({
   // 优先展示正式实验，而不是 smoke test。
   const runId =
     selected ||
+    runs.find(r => r.id === "mwm-u-v1-01")?.id ||
     runs.find(r => r.id === "mwm-u-v01")?.id ||
     runs.find(r => r.id === "mwm-j-v01")?.id ||
     runs.find(r => r.id === "mwm-p-v01")?.id ||
@@ -100,6 +106,8 @@ export default function TrainingPage({
   const evaluation = detail?.evaluation
   const history = historyQuery.data ?? []
   const overall = evaluation?.test?.overall
+  const latest = history[history.length - 1]
+  const live = !evaluation
 
   const error =
     runsQuery.error ||
@@ -215,10 +223,10 @@ export default function TrainingPage({
           {detail.model === "MWM-U" ? <div className="grid grid-cols-2 xl:grid-cols-6 gap-3">
             <MetricCard label="Best Epoch" value={detail.best_epoch ?? "—"} />
             <MetricCard label="Validation NLL" value={fmt(evaluation?.best_val_loss ?? detail.val_loss)} />
-            <MetricCard label="Test NLL" value={fmt(overall?.nll)} />
-            <MetricCard label="Test CRPS" value={fmt(overall?.crps)} />
-            <MetricCard label="90% Window PICP" value={overall?.intervals?.["90"]?.picp == null ? "—" : (overall.intervals["90"].picp*100).toFixed(2)+"%"} />
-            <MetricCard label="90% MPIW" value={fmt(overall?.intervals?.["90"]?.mpiw)} />
+            <MetricCard label={live ? "Validation NLL (latest)" : "Test NLL"} value={fmt(live ? latest?.val_nll : overall?.nll)} />
+            <MetricCard label={live ? "Validation CRPS" : "Test CRPS"} value={fmt(live ? latest?.val_crps : overall?.crps)} />
+            <MetricCard label={live ? "Val 90% Window PICP" : "Test 90% Window PICP"} value={fmtPct(live ? latest?.val_picp90 : overall?.intervals?.["90"]?.picp)} />
+            <MetricCard label={live ? "Val 90% MPIW" : "Test 90% MPIW"} value={fmt(live ? latest?.val_mpiw90 : overall?.intervals?.["90"]?.mpiw)} />
           </div> : <div className="grid grid-cols-2 xl:grid-cols-6 gap-3">
 
             <MetricCard
@@ -298,7 +306,7 @@ export default function TrainingPage({
               </div>
 
               {tab === "Training Curve" && (
-                (detail.model === "MWM-J" || detail.config.training_stage === "joint_v1") ? <JointTrainingMonitor history={history} config={detail.config} /> : <LossChart
+                detail.model === "MWM-U" ? <UncertaintyTrainingMonitor history={history} config={detail.config} evaluation={evaluation ?? null} /> : (detail.model === "MWM-J" || detail.config.training_stage === "joint_v1") ? <JointTrainingMonitor history={history} config={detail.config} /> : <LossChart
                   history={history}
                   probabilistic={detail.model === "MWM-U"}
                   bestEpoch={detail.best_epoch}

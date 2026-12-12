@@ -22,6 +22,16 @@ export interface HistoryPoint {
   epoch: number
   train_nll?: number
   val_nll?: number
+  val_crps?: number
+  val_mse?: number
+  val_mean_std?: number
+  val_picp80?: number
+  val_picp90?: number
+  val_picp95?: number
+  val_mpiw90?: number
+  val_calibration_error?: number
+  grad_uncertainty?: number
+  epoch_seconds?: number
   train_loss: number
   val_loss: number
   val_baseline_mse: number
@@ -63,6 +73,11 @@ export interface Evaluation {
   research_only: boolean
   best_epoch: number
   best_val_loss: number
+  initial_val_nll?: number
+  world_model_frozen?: boolean
+  point_prediction_preserved?: boolean
+  full_checkpoint_reload_verified?: boolean
+  dataset_integrity_verified?: boolean
 
   test: {
     overall?: { mse: number; nll: number; crps: number; intervals: Record<string, {picp: number; mpiw: number}> }
