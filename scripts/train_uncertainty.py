@@ -25,6 +25,10 @@ from pathlib import Path
 
 import torch
 
+from packages.training.benchmark_provenance import dataset_sha256, json_sha256
+from packages.data.msp_dataset import resolve_msp_patient_ids
+from packages.world_model.checkpoint_io import temporal_enabled
+
 from packages.data.msp_dataset import (
     create_msp_loaders,
 )
@@ -292,10 +296,15 @@ def main():
 
     source_config = source["config"]
 
-    if source_config["model"] != "MWM-J":
-        raise ValueError(
-            "需要 MWM-J 联合模型"
+    source_model = source_config["model"]
+    is_v1 = source_model == "MWM-D" and source_config.get("training_stage") == "joint_v1"
+    if source_model != "MWM-J" and not is_v1:
+        raise ValueError("需要 MWM-J 或 V1 Joint 完整权重")
+    if is_v1:
+        from packages.world_model.uncertainty_v1 import (
+            UncertaintyModelV1, load_uncertainty_v1_best,
         )
+    print("World Model Type:", "MWM V1" if is_v1 else "Legacy MWM-J")
 
     seed = source_config["seed"]
 
@@ -310,10 +319,20 @@ def main():
     # 2. 数据一致性检查
     # ==========================================
 
+    max_patients = source_config.get("max_patients")
+    hash_ids = None
+    training_data_hash = None
+    if is_v1:
+        if max_patients is not None:
+            hash_ids = resolve_msp_patient_ids(args.data, max_patients=max_patients)
+        training_data_hash = dataset_sha256(args.data, patient_ids=hash_ids)
+        if training_data_hash != source_config.get("training_dataset_sha256"):
+            raise RuntimeError("Dataset fingerprint mismatch")
+        print("Dataset Fingerprint: PASSED")
+
     bundle = create_msp_loaders(
-        args.data,
-        batch_size=args.batch_size,
-        seed=seed,
+        args.data, batch_size=args.batch_size, seed=seed,
+        max_patients=max_patients,
     )
 
     expected_splits = json.loads(
@@ -361,14 +380,18 @@ def main():
     # 3. 初始化 MWM-U
     # ==========================================
 
+    model_class = UncertaintyModelV1 if is_v1 else UncertaintyModel
     model = (
-        UncertaintyModel.from_checkpoint(
+        model_class.from_checkpoint(
             checkpoint_path,
             hidden_dim=128,
             max_horizon=5,
             min_variance=1e-5,
         ).to(device)
     )
+
+    if any(p.requires_grad for p in model.world_model.parameters()):
+        raise RuntimeError("World model is not frozen")
 
     optimizer = torch.optim.AdamW(
         model.variance_head.parameters(),
@@ -441,6 +464,17 @@ def main():
         "calibrated": False,
     }
 
+    config.update({
+        "version": "1.0.0-candidate" if is_v1 else "0.1.0",
+        "world_model_type": "mwm_v1" if is_v1 else "legacy_joint",
+        "training_stage": "uncertainty",
+        "source_model": source_model,
+        "training_dataset_sha256": training_data_hash,
+        "training_splits_sha256": json_sha256(bundle["split_ids"]),
+        "max_patients": max_patients,
+        "treatment_alignment": source_config.get("treatment_alignment"),
+    })
+
     args.out.mkdir(
         parents=True,
         exist_ok=True,
@@ -480,6 +514,8 @@ def main():
     )
 
     best_val = initial["selection_nll"]
+    if not math.isfinite(best_val):
+        raise RuntimeError("Initial validation NLL is not finite")
     best_epoch = 0
     stale = 0
     history = []
@@ -489,22 +525,23 @@ def main():
         val_loss,
     ):
 
-        # 保存完整 O+D+P+U 权重。
-        torch.save(
-            {
-                "model_state": {
-                    key: value.detach().cpu()
-                    for key, value
-                    in model.state_dict().items()
-                },
-
-                "normalizer": saved_normalizer,
-                "config": config,
-                "epoch": epoch,
-                "val_loss": val_loss,
-            },
-            args.out / "best.pt",
-        )
+        payload = {
+            "model_state": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+            "normalizer": saved_normalizer,
+            "config": config,
+            "epoch": epoch,
+            "val_loss": val_loss,
+        }
+        if is_v1:
+            temporal_state = source.get("temporal_normalizer_state")
+            if temporal_enabled(source_config) and temporal_state is None:
+                raise RuntimeError("Missing temporal normalizer")
+            if temporal_state is not None:
+                payload["temporal_normalizer_state"] = temporal_state
+            payload["checkpoint_kind"] = "mwm_u_v1_best"
+        temporary = args.out / "best.tmp"
+        torch.save(payload, temporary)
+        temporary.replace(args.out / "best.pt")
 
     # 初始模型也参与最优权重选择。
     save_checkpoint(0, best_val)
@@ -696,9 +733,36 @@ def main():
         device,
     )
 
+    if is_v1:
+        if dataset_sha256(args.data, patient_ids=hash_ids) != training_data_hash:
+            raise RuntimeError("Dataset changed during training")
+        restored, _ = load_uncertainty_v1_best(args.out / "best.pt")
+        restored = restored.to(device).eval()
+        restored_state = restored.state_dict()
+        for key, value in model.state_dict().items():
+            if not torch.equal(value.detach().cpu(), restored_state[key].detach().cpu()):
+                raise RuntimeError(f"Checkpoint mismatch: {key}")
+        batch = move_batch(next(iter(loaders["val"])), device)
+        with torch.no_grad():
+            states_a = model.world_model.dynamics.encode_states(batch)
+            states_b = restored.world_model.dynamics.encode_states(batch)
+            torch.testing.assert_close(states_a, states_b)
+            for horizon in range(1, min(model.max_horizon, states_a.shape[1]-1)+1):
+                a = model.predict_windows(batch, states_a, horizon)
+                b = restored.predict_windows(batch, states_b, horizon)
+                for key in ("mean", "variance", "std"):
+                    torch.testing.assert_close(a[key], b[key])
+        print("Dataset Integrity: PASSED")
+        print("Full Checkpoint Reload: PASSED")
+        print("Probability Prediction Reload: PASSED")
+        del restored, restored_state
+
     report = {
         "model": "MWM-U",
-        "version": "0.1.0",
+        "version": config["version"],
+        "world_model_type": config["world_model_type"],
+        "full_checkpoint_reload_verified": is_v1,
+        "dataset_integrity_verified": is_v1,
         "research_only": True,
 
         "best_epoch": best_epoch,
