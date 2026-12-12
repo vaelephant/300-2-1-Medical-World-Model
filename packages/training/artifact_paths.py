@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-RUN_ID_RE = re.compile(r"^mwm-([od])-(.+)$")
+RUN_ID_RE = re.compile(r"^mwm-([odj])-(.+)$")
 SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
@@ -18,11 +18,11 @@ def stage_from_run_id(run_id: str) -> str | None:
     match = RUN_ID_RE.fullmatch(run_id)
     if not match:
         return None
-    return "observation" if match.group(1) == "o" else "dynamics"
+    return {"o": "observation", "d": "dynamics", "j": "joint"}[match.group(1)]
 
 
 def logical_run_id(stage: str, experiment_name: str) -> str:
-    prefix = "mwm-o" if stage == "observation" else "mwm-d"
+    prefix = {"observation": "mwm-o", "dynamics": "mwm-d", "joint": "mwm-j"}[stage]
     return f"{prefix}-{experiment_name}"
 
 
@@ -31,7 +31,7 @@ def nested_run_dir(artifacts_dir: Path, run_id: str) -> Path | None:
     match = RUN_ID_RE.fullmatch(run_id)
     if not match or not SAFE_NAME_RE.fullmatch(match.group(2)):
         return None
-    stage = "observation" if match.group(1) == "o" else "dynamics"
+    stage = {"o": "observation", "d": "dynamics", "j": "joint"}[match.group(1)]
     return artifacts_dir / "experiments" / match.group(2) / stage
 
 
@@ -56,9 +56,9 @@ def resolve_run_dir(artifacts_dir: Path, run_id: str) -> Path | None:
 
 def iter_stage_run_dirs(artifacts_dir: Path, stage: str):
     """Yield (logical_id, path) for observation or dynamics runs."""
-    if stage not in ("observation", "dynamics"):
+    if stage not in ("observation", "dynamics", "joint"):
         raise ValueError(stage)
-    prefix = "mwm-o" if stage == "observation" else "mwm-d"
+    prefix = {"observation": "mwm-o", "dynamics": "mwm-d", "joint": "mwm-j"}[stage]
     seen: set[str] = set()
 
     experiments = artifacts_dir / "experiments"

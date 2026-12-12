@@ -109,6 +109,7 @@ def summarize_run(path: Path) -> dict:
         "id": path.name,
         "model": config.get("model", "Unknown"),
         "version": config.get("version"),
+        "training_stage": config.get("training_stage"),
         "status": status,
         "research_only": True,
         "epoch": latest.get("epoch", 0),
@@ -143,7 +144,7 @@ def list_runs():
     runs = []
     seen: set[str] = set()
 
-    for stage in ("observation", "dynamics"):
+    for stage in ("observation", "dynamics", "joint"):
         for run_id, path in iter_stage_run_dirs(ARTIFACTS_DIR, stage):
             if run_id in seen or not (path / "config.json").is_file():
                 continue

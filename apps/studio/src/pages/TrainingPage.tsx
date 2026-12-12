@@ -298,7 +298,7 @@ export default function TrainingPage({
               </div>
 
               {tab === "Training Curve" && (
-                detail.model === "MWM-J" ? <JointTrainingMonitor history={history} config={detail.config} /> : <LossChart
+                (detail.model === "MWM-J" || detail.config.training_stage === "joint_v1") ? <JointTrainingMonitor history={history} config={detail.config} /> : <LossChart
                   history={history}
                   probabilistic={detail.model === "MWM-U"}
                   bestEpoch={detail.best_epoch}
