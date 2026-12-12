@@ -539,8 +539,6 @@ export default function WorldModelWorkspace() {
               </Panel>
             </div>
 
-            <PlainLanguageGuide confidence={simulation.confidence} evidenceCount={simulation.evidenceCount} />
-
             <Panel title="干预方案模拟排名" icon={GitCompareArrows} meta="相同患者状态与预测窗口 · 研究模拟">
               <ScenarioTable rows={simulation.scenarios} active={intervention} onSelect={setIntervention} />
             </Panel>
@@ -692,22 +690,7 @@ function PlainLanguageStory({ intervention, horizon, progress, initial, current,
   ];
   return (
     <section className="grid grid-cols-[250px_repeat(3,minmax(0,1fr))] overflow-hidden rounded-md border bg-card">
-      <div className="border-r p-4">
-        <div className="flex items-center gap-2 text-primary"><BookOpenText className="size-4" /><span className="text-[11px] font-semibold">普通人解读</span></div>
-        <h2 className="mt-2 text-base font-semibold">世界模型在做什么？</h2>
-        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">它把患者当前信息组成一个“数字替身”，再比较不干预与采取不同措施后，未来可能出现的变化。</p>
-      </div>
-      {steps.map((step, index) => {
-        const Icon = step.icon;
-        return (
-          <motion.div key={step.eyebrow} className="border-r p-4 last:border-r-0" animate={{ opacity: progress >= index * 0.28 ? 1 : 0.38 }}>
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground"><Icon className="size-3.5" />{step.eyebrow}</div>
-            <div className="mt-2 text-sm font-semibold leading-5">{step.title}</div>
-            <p className="mt-1 text-[10px] leading-4 text-muted-foreground">{step.detail}</p>
-            {index === 2 && <Badge className="mt-2" variant="outline">模型把握度 {confidence}%</Badge>}
-          </motion.div>
-        );
-      })}
+      
     </section>
   );
 }
@@ -762,36 +745,6 @@ function TargetProgress({ state }: { state: { hba1c: number; egfr: number; uacr:
         );
       })}
     </div>
-  );
-}
-
-function PlainLanguageGuide({ confidence, evidenceCount }: { confidence: number; evidenceCount: number }) {
-  const glossary = (Object.keys(PLAIN_LANGUAGE_METRICS) as MetricKey[]).map((key) => ({ key, ...PLAIN_LANGUAGE_METRICS[key] }));
-  return (
-    <Panel title="一分钟看懂医疗世界模型" icon={BookOpenText} meta="面向非医学专业人员">
-      <div className="grid grid-cols-[1.2fr_1fr] gap-6">
-        <div>
-          <div className="grid grid-cols-4">
-            {[
-              { icon: Database, title: "收集事实", text: "读取检查、诊断和随访记录" },
-              { icon: UserRound, title: "建立数字替身", text: "把分散信息组合成患者当前状态" },
-              { icon: GitCompareArrows, title: "尝试不同方案", text: "在电脑中模拟，不直接作用于患者" },
-              { icon: ShieldCheck, title: "比较未来结果", text: "观察哪些方案可能降低风险" },
-            ].map((item, index) => {
-              const Icon = item.icon;
-              return <div key={item.title} className="border-r px-3 last:border-r-0"><div className="flex items-center gap-2"><span className="flex size-7 items-center justify-center rounded-md border bg-background text-primary"><Icon className="size-3.5" /></span><span className="text-xs font-semibold">{index + 1}. {item.title}</span></div><p className="mt-2 text-[10px] leading-4 text-muted-foreground">{item.text}</p></div>;
-            })}
-          </div>
-          <div className="mt-4 flex items-center justify-between border-t pt-3 text-[10px] text-muted-foreground"><span>当前依据：{evidenceCount} 条临床证据</span><span>模型把握度：{confidence}%</span><span>研究模拟结果，不替代医生诊断和治疗决策</span></div>
-        </div>
-        <div className="border-l pl-5">
-          <div className="mb-3 text-xs font-semibold">图表里的医学词是什么意思？</div>
-          <div className="grid grid-cols-3 gap-4">
-            {glossary.map((item) => <div key={item.key}><Badge variant="outline">{METRICS[item.key].label}</Badge><div className="mt-2 text-[11px] font-semibold">{item.name}</div><p className="mt-1 text-[9px] leading-4 text-muted-foreground">{item.meaning}</p></div>)}
-          </div>
-        </div>
-      </div>
-    </Panel>
   );
 }
 

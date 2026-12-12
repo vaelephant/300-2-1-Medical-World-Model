@@ -123,11 +123,11 @@ class NeuralODEDynamics(nn.Module):
 from .multiscale_dynamics import MultiScaleDynamics
 
 DYNAMICS_REGISTRY = {
-    "multiscale": MultiScaleDynamics,
-    "mlp": LatentDynamics,
-    "neural_ode": NeuralODEDynamics,
-    "residual": ResidualDynamics,
-    "time_gated_residual": ResidualDynamics,
+    "multiscale": MultiScaleDynamics, # 多尺度动力学
+    "mlp": LatentDynamics, # 隐状态动力学
+    "neural_ode": NeuralODEDynamics, # 神经ODE动力学
+    "residual": ResidualDynamics, # 残差动力学
+    "time_gated_residual": ResidualDynamics, # 时间门控残差动力学
 }
 
 
