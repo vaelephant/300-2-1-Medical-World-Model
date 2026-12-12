@@ -81,7 +81,7 @@ export default function SimulationPage() {
   const [scenarioCompare,setScenarioCompare] = useState(false)
   const status = useQuery({queryKey:["sim-status"],queryFn:()=>request<Status>("/status"),refetchInterval:5000})
   const models = status.data?.models ?? []
-  const modelId = models.some(m=>m.id===selectedModel) ? selectedModel : (models.find(m=>m.id.startsWith("d:") && m.id.includes("mwm-v1-candidate-01"))?.id ?? models.find(m=>m.id.startsWith("d:"))?.id ?? models.find(m=>m.id==="mwm-u-v01")?.id ?? models.find(m=>m.id==="mwm-j-v01")?.id ?? models.find(m=>m.id==="mwm-p-v02")?.id ?? models[0]?.id ?? "")
+  const modelId = models.some(m=>m.id===selectedModel) ? selectedModel : (models.find(m=>m.id==="mwm-u-v1-01")?.id ?? models.find(m=>m.id.startsWith("d:") && m.id.includes("mwm-v1-candidate-01"))?.id ?? models.find(m=>m.id.startsWith("d:"))?.id ?? models.find(m=>m.id==="mwm-u-v01")?.id ?? models.find(m=>m.id==="mwm-j-v01")?.id ?? models.find(m=>m.id==="mwm-p-v02")?.id ?? models[0]?.id ?? "")
   const selected = models.find(m=>m.id===modelId)
   const available = selected?.calibration_available === true
   const intervalMethod = available ? method : "gaussian"

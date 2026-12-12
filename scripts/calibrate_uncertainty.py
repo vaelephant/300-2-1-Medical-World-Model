@@ -338,6 +338,16 @@ def load_uncertainty_model(
     if config.get("distribution") != "diagonal_gaussian":
         raise ValueError("不支持的概率分布")
 
+    if config.get("world_model_type") == "mwm_v1":
+        from packages.world_model.uncertainty_v1 import load_uncertainty_v1_best
+        model, checkpoint = load_uncertainty_v1_best(checkpoint_path)
+        model.requires_grad_(False)
+        model.to(device).eval()
+        normalizer = FeatureNormalizer.from_state_dict(checkpoint["normalizer"])
+        print("World Model: MWM V1")
+        print("Full Checkpoint Reload: PASSED")
+        return model, normalizer, checkpoint
+
     joint_path = Path(
         config["source_checkpoint"]
     )

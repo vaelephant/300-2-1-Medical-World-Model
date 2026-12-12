@@ -73,7 +73,8 @@ class WorldModelService:
             else run_config
         )
 
-        if config["model"] not in ("MWM-P", "MWM-J"):
+        v1 = probabilistic and run_config.get("world_model_type") == "mwm_v1"
+        if not v1 and config["model"] not in ("MWM-P", "MWM-J"):
             raise ValueError("需要 MWM-P 或 MWM-J 完整模型权重")
 
         if (
@@ -92,7 +93,10 @@ class WorldModelService:
         )
 
         prediction_mode = config.get("prediction_mode", "absolute")
-        if prediction_mode == "residual":
+        if v1:
+            from packages.world_model.uncertainty_v1 import load_uncertainty_v1_best
+            self.model, _ = load_uncertainty_v1_best(checkpoint_path)
+        elif prediction_mode == "residual":
             from packages.world_model.joint_model import JointWorldModel
 
             if probabilistic:
@@ -178,6 +182,17 @@ class WorldModelService:
             from packages.data.dataset_compiler import read_payload
 
             payload = read_payload(data_root)
+            if v1:
+                from packages.training.benchmark_provenance import file_sha256, json_sha256
+                if config["training_dataset_sha256"] != file_sha256(data_root):
+                    raise ValueError("Dataset fingerprint mismatch")
+                if config["training_splits_sha256"] != json_sha256(payload["split_ids"]) or splits != payload["split_ids"]:
+                    raise ValueError("Split mismatch")
+                for key in ("mean", "std"):
+                    if not torch.equal(checkpoint["normalizer"][key], payload["normalizer"][key]):
+                        raise ValueError("Normalizer mismatch")
+                if checkpoint["normalizer"]["log_afp"] != payload["normalizer"]["log_afp"]:
+                    raise ValueError("AFP normalization mismatch")
             items = []
             for split_name in ("test", "val", "train"):
                 split = payload.get("datasets", {}).get(split_name) or {}
@@ -190,6 +205,8 @@ class WorldModelService:
             }
             self._compiled = True
         else:
+            if v1:
+                raise ValueError("V1 requires its compiled dataset")
             trajectories = load_msp_trajectories(data_root)
             self.patients = {
                 item.patient.patient_id: item
@@ -566,9 +583,7 @@ class WorldModelService:
             "latent"
         ][0].cpu()
 
-        initial = output[
-            "initial_state"
-        ][0].cpu()
+        initial = output.get("initial_latent", output.get("initial_state"))[0].cpu()
 
         if not torch.isfinite(latent).all():
             raise RuntimeError("隐状态异常")

@@ -184,7 +184,18 @@ def calibration_reports():
             report = read_json(file)
             if isinstance(report, dict) and report.get("model") == "MWM-C":
                 if isinstance(report.get("overall"), dict) and isinstance(report.get("rollout"), list):
-                    reports.append({"id": path.name, "report": report})
+                    entry = {"id": path.name, "report": report}
+                    calibration_file = path / "calibration.json"
+                    if calibration_file.is_file() and not calibration_file.is_symlink():
+                        try:
+                            from packages.world_model.calibration_loader import restore_calibrator
+                            calibration = read_json(calibration_file)
+                            restore_calibrator(calibration, expected_horizon=calibration["max_horizon"])
+                            if calibration.get("source_checkpoint_sha256") == report.get("source_checkpoint_sha256"):
+                                entry["calibration"] = calibration
+                        except (ValueError, KeyError, TypeError, OSError, HTTPException):
+                            pass
+                    reports.append(entry)
     return {"reports": reports}
 
 

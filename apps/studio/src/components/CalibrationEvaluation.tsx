@@ -6,7 +6,7 @@ import MetricCard from "./MetricCard"
 type Metrics = { patient_picp: number | null; window_picp: number | null; mpiw: number | null; interval_score: number | null; patient_count?: number; window_count: number }
 type Pair = { before: Metrics; after: Metrics }
 type Report = { levels: number[]; point_mse: number; point_prediction_unchanged: boolean; overall: Record<string, Pair>; rollout: { horizon: number; intervals: Record<string, Pair>; per_feature: Record<string, Record<string, Pair>> }[] }
-type Entry = { id: string; report: Report }
+type Entry = { id: string; report: Report; calibration?: { coefficients: Record<string, Record<string, Record<string, number>>>; patient_counts: Record<string, Record<string, number>>; coefficient_count?: number; source_epoch?: number } }
 const pct = (v: number | null | undefined) => v == null ? "—" : (v * 100).toFixed(2) + "%"
 const num = (v: number | null | undefined) => v == null ? "—" : v.toFixed(4)
 const percent = (v: number | null | undefined) => v == null ? null : v * 100
@@ -26,12 +26,12 @@ export default function CalibrationEvaluation() {
     refetchInterval: 3000,
   })
   const entries = query.data ?? []
-  const entry = entries.find(e => e.id === selected) ?? entries.find(e => e.id === "mwm-c-v01") ?? entries[0]
+  const entry = entries.find(e => e.id === selected) ?? entries.find(e => e.id === "mwm-c-v1-01") ?? entries.find(e => e.id === "mwm-c-v01") ?? entries[0]
   const report = entry?.report
   const activeLevel = report?.levels.includes(Number(level)) ? level : String(report?.levels[0] ?? 90)
   const overall = report?.overall[activeLevel]
   if (query.isError) return <div className="panel p-5 text-red-500">{String(query.error)} <button className="control" onClick={() => void query.refetch()}>Retry</button></div>
-  if (!report || !overall) return <section className="panel p-10 space-y-3 text-center"><h2 className="font-semibold">Calibration · {query.isPending ? "Loading" : "Awaiting evaluation"}</h2><p className="muted text-sm">等待 C-04 生成 artifacts/mwm-c-v01/evaluation.json。此处不会展示模拟指标。</p><button className="control" onClick={() => void query.refetch()}>Refresh</button></section>
+  if (!report || !overall) return <section className="panel p-10 space-y-3 text-center"><h2 className="font-semibold">Calibration · {query.isPending ? "Loading" : "Awaiting evaluation"}</h2><p className="muted text-sm">等待 C-04 生成 artifacts/mwm-c-v1-01/evaluation.json。此处不会展示模拟指标。</p><button className="control" onClick={() => void query.refetch()}>Refresh</button></section>
   const widthChange = overall.before.mpiw != null && overall.before.mpiw > 0 && overall.after.mpiw != null ? (overall.after.mpiw / overall.before.mpiw - 1)*100 : null
   const coverageGain = overall.after.patient_picp != null && overall.before.patient_picp != null ? (overall.after.patient_picp-overall.before.patient_picp)*100 : null
   const rollout = report.rollout.map(h => ({ step: "T+" + h.horizon, Gaussian: percent(h.intervals[activeLevel]?.before[metric]), Conformal: percent(h.intervals[activeLevel]?.after[metric]), widthBefore: h.intervals[activeLevel]?.before.mpiw, widthAfter: h.intervals[activeLevel]?.after.mpiw, scoreBefore: h.intervals[activeLevel]?.before.interval_score, scoreAfter: h.intervals[activeLevel]?.after.interval_score }))
@@ -58,6 +58,11 @@ export default function CalibrationEvaluation() {
     </div>
     <section className="panel p-4 overflow-x-auto"><h3 className="text-sm font-medium mb-3">Coverage Matrix · Conformal · {activeLevel}%</h3><table className="w-full text-xs text-center"><thead><tr><th className="p-2">Horizon</th>{features.map(f => <th className="p-2" key={f}>{f}</th>)}</tr></thead><tbody>{report.rollout.map(h => <tr key={h.horizon}><th className="p-2">T+{h.horizon}</th>{features.map(f => { const pair = h.per_feature[f]?.[activeLevel]; const v = pair?.after[metric]; return <td key={f} className="p-1"><div className="rounded p-2 tabular-nums" style={{backgroundColor:v == null ? "transparent" : v >= Number(activeLevel)/100 ? "rgba(22,163,74,.20)" : "rgba(220,38,38,.20)"}} title={"Before: "+pct(pair?.before[metric])+" · Patients: "+(pair?.after.patient_count ?? "—")}>{pct(v)}</div></td> })}</tr>)}</tbody></table></section>
     <section className="panel p-4 overflow-x-auto"><h3 className="text-sm font-medium mb-3">Horizon comparison</h3><table className="w-full text-xs text-right"><thead><tr>{["Step","Targets","Patient before","Patient after","Window before","Window after","Width before","Width after","Score before","Score after"].map(s=><th className="p-2" key={s}>{s}</th>)}</tr></thead><tbody>{report.rollout.map(h=>{const p=h.intervals[activeLevel];return <tr key={h.horizon} className="border-t"><td className="p-2">T+{h.horizon}</td><td>{p?.after.window_count ?? "—"}</td><td>{pct(p?.before.patient_picp)}</td><td>{pct(p?.after.patient_picp)}</td><td>{pct(p?.before.window_picp)}</td><td>{pct(p?.after.window_picp)}</td><td>{num(p?.before.mpiw)}</td><td>{num(p?.after.mpiw)}</td><td>{num(p?.before.interval_score)}</td><td>{num(p?.after.interval_score)}</td></tr>})}</tbody></table></section>
+    <section className="panel p-4 overflow-x-auto">
+      <h3 className="text-sm font-medium mb-2">校准系数 · {activeLevel}% PI</h3>
+      <p className="muted text-xs mb-3">q × σ 为标准化空间的区间半径。颜色深浅表示系数大小，不表示疾病风险。</p>
+      {entry.calibration ? <table className="w-full text-xs text-center"><thead><tr><th className="p-2">Horizon</th>{features.map(f => <th key={f} className="p-2">{f}</th>)}</tr></thead><tbody>{report.rollout.map(h => <tr key={h.horizon}><th className="p-2">T+{h.horizon}</th>{features.map(f => {const q = entry.calibration?.coefficients[activeLevel]?.[String(h.horizon)]?.[f]; return <td key={f} className="p-1"><div className="rounded p-2 tabular-nums" style={{backgroundColor:q == null ? "transparent" : `rgba(220,38,38,${Math.min(.45,q/12)})`}} title={"Calibration patients: "+(entry.calibration?.patient_counts[String(h.horizon)]?.[f]??"—")}>{num(q)}</div></td>})}</tr>)}</tbody></table> : <p className="muted text-xs">未找到通过验证的校准系数文件。</p>}
+    </section>
     <p className="muted text-xs">Patient PICP 汇总为指标/步长分组宏平均，不代表跨指标、跨步长联合覆盖。区间宽度及评分在标准化空间计算。仅供合成数据科研，不代表临床有效性。</p>
   </div>
 }
