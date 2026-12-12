@@ -187,6 +187,51 @@ def calibration_reports():
     return {"reports": reports}
 
 
+@router.get("/benchmark/dx004")
+def dx004_benchmarks():
+    """Discover completed DX-004 bundles, without loading model weights."""
+    reports = []
+    root = ARTIFACTS_DIR / "benchmarks"
+    if root.is_symlink():
+        return {"reports": reports}
+    ids = ("dx01-residual", "dx02-time-gated", "dx03-neural-ode")
+    for folder in sorted(root.iterdir()) if root.is_dir() else []:
+        if folder.is_symlink() or not folder.is_dir():
+            continue
+        file = folder / "summary.json"
+        if file.is_symlink() or not file.is_file():
+            continue
+        try:
+            summary = read_json(file)
+            if not isinstance(summary, dict) or summary.get("benchmark") != "DX-004":
+                continue
+            if not all(summary.get(k) is True for k in ("protocol_verified", "sample_counts_verified", "research_only")):
+                continue
+            if summary.get("split") not in ("val", "test"):
+                continue
+            rows = summary["models"]
+            if len(rows) != 3 or {r["model_id"] for r in rows} != set(ids):
+                continue
+            details = {}
+            for model_id in ids:
+                path = folder / (model_id + ".json")
+                if path.is_symlink() or not path.is_file():
+                    break
+                report = read_json(path)
+                if (report["provenance"]["protocol_id"] != summary["protocol_id"]
+                    or report["split"] != summary["split"]
+                    or report["run"] != model_id):
+                    break
+                details[model_id] = report["metrics"]["per_horizon_feature"]
+            if len(details) != 3 or not (folder / "summary.csv").is_file():
+                continue
+            reports.append({"id": folder.name, "summary": summary, "features": details})
+        except (HTTPException, KeyError, TypeError, ValueError, OSError, AttributeError):
+            # Incomplete or malformed bundles must not hide other valid reports.
+            continue
+    return {"reports": reports}
+
+
 @router.get("/benchmark/probability")
 def probability_benchmarks():
     """Read completed B-03 reports without loading model weights."""

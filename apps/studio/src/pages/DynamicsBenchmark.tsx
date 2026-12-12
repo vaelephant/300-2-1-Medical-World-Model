@@ -1,3 +1,4 @@
+import DX004Benchmark from "./DX004Benchmark"
 import BenchmarkReportPicker from "./BenchmarkReportPicker"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
@@ -209,6 +210,7 @@ export default function DynamicsBenchmark({initialReports=[]}:{initialReports?:s
     finally{setDeleting(false)}
   }
   return <div className="space-y-4">
+    <DX004Benchmark/>
     <section className="panel p-4 space-y-3"><h2 className="text-lg font-semibold">Dynamics Benchmark</h2>
       <p className="text-xs muted">{source==="independent"?"Research only · Groups use evaluation content fingerprints and separate validation/test splits. Historical training data identity is not proven.":"Research only · Training reports use recorded paths and splits, not verified content hashes."} No automatic ranking. Prefer Clinical NRMSE / MAE over latent loss when comparing temporal variants.</p>
       <div className="space-y-2">
