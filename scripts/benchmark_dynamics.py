@@ -49,8 +49,19 @@ def main():
     result = evaluate_dynamics(model, bundle["loaders"][args.split], device,
                                FeatureNormalizer.from_state_dict(saved), max_horizon=5)
     result["time_consistency"] = evaluate_time_consistency(model, bundle["loaders"][args.split], device, days=(30, 90, 180), steps=3)
-    if data_hash != dataset_sha256(args.data) or checkpoint_hash != file_sha256(args.run / "best.pt"):
-        raise RuntimeError("Evaluation inputs changed during evaluation")
+    data_hash_after = dataset_sha256(args.data)
+    checkpoint_hash_after = file_sha256(args.run / "best.pt")
+    if data_hash != data_hash_after or checkpoint_hash != checkpoint_hash_after:
+        changed = []
+        if data_hash != data_hash_after:
+            changed.append(f"dataset ({args.data})")
+        if checkpoint_hash != checkpoint_hash_after:
+            changed.append(f"checkpoint ({args.run / 'best.pt'})")
+        raise RuntimeError(
+            "Evaluation inputs changed during evaluation: "
+            + ", ".join(changed)
+            + ". Stop concurrent training that rewrites best.pt, then re-run."
+        )
     protocol = {"dataset_sha256": data_hash, "observation_sha256": observation_sha256(best["model_state"]),
                 "splits_sha256": json_sha256(bundle["split_ids"]),
                 "normalizer_sha256": json_sha256({"mean": saved["mean"].tolist(), "std": saved["std"].tolist(), "log_afp": saved["log_afp"]}),
