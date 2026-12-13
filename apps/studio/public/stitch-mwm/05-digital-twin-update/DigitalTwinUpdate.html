@@ -182,7 +182,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <div class="flex items-center gap-gutter-md">
-          <span class="font-mono text-mono-sm text-light-on-surface-variant" class="font-mono text-mono-sm text-light-on-surface-variant" data-i18n="update.frozen">State assimilation only · Model weights frozen</span>
           <button id="btn-reveal-obs" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="revealNextObservation()" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-medical-red text-on-medical-red rounded border border-medical-red font-label text-label-md hover:bg-medical-red-deep transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">update</span>
             <span data-design-text-token="label-md" id="reveal-btn-text" data-i18n="update.reveal.bi" data-i18n-visible="bilingual">Reveal Next Observation · 加载下一次随访观测</span><span data-i18n="update.reveal" data-i18n-visible="en" hidden>Reveal Next Observation</span><span data-i18n="update.reveal" data-i18n-visible="zh" hidden>加载下一次随访观测</span>
@@ -362,10 +361,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </span>
         <span id="status-obs-time">Observation Time: 2025-12-14 (t₁)</span>
         <span>Simulation Horizon: +90d (2026-03-14)</span>
-      </div>
-      <div class="flex items-center gap-gutter-lg">
-        <span data-i18n="chrome.synthetic">Synthetic Patient</span>
-        <span data-i18n="chrome.research">Research Use Only</span>
       </div>
     </footer>
 

@@ -8,15 +8,13 @@ window.MWM_I18N_STRINGS = {
     en: "Presentation Mode",
     zh: "演示模式",
   },
-  "chrome.studio": { en: "Studio", zh: "工作室台" },
+  
   "chrome.brand.en": { en: "Medical World Model", zh: "Medical World Model" },
   "chrome.brand.zh": { en: "医疗世界模型", zh: "医疗世界模型" },
   "chrome.origin": {
     en: "Origin t₀: 2025-11-14",
     zh: "起点 t₀：2025-11-14",
   },
-  "chrome.synthetic": { en: "Synthetic Patient", zh: "合成患者" },
-  "chrome.research": { en: "Research Use Only", zh: "仅供研究使用" },
   "chrome.lang": { en: "Language", zh: "语言" },
   "chrome.mode.bilingual": { en: "双语", zh: "双语" },
   "chrome.mode.en": { en: "EN", zh: "EN" },
@@ -41,10 +39,6 @@ window.MWM_I18N_STRINGS = {
   "journey.subtitle": {
     en: "Reconstruct disease state from longitudinal patient data.",
     zh: "从患者全病程数据中重建疾病状态。",
-  },
-  "journey.badge": {
-    en: "SYNTHETIC PATIENT · ILLUSTRATIVE DATA",
-    zh: "合成患者 · 演示数据",
   },
   "journey.context": { en: "Patient Context", zh: "患者背景" },
   "journey.diagnosis": { en: "Diagnosis", zh: "诊断" },
@@ -134,10 +128,6 @@ window.MWM_I18N_STRINGS = {
     en: "Understand how disease state evolves over time.",
     zh: "理解疾病状态随时间的演化。",
   },
-  "evolution.badge": {
-    en: "SYNTHETIC PATIENT · CONTINUOUS NEURAL ODE",
-    zh: "合成患者 · 连续神经 ODE",
-  },
   "evolution.pca": {
     en: "Latent State-Space Trajectory (2D PCA Projection)",
     zh: "隐状态空间轨迹（二维 PCA 投影）",
@@ -217,10 +207,6 @@ window.MWM_I18N_STRINGS = {
   "update.subtitle": {
     en: "A digital twin that evolves with real patient observations.",
     zh: "随患者真实观测持续更新的数字孪生。",
-  },
-  "update.frozen": {
-    en: "State assimilation only · Model weights frozen",
-    zh: "仅状态同化 · 模型权重冻结",
   },
   "update.reveal": {
     en: "Reveal Next Observation",
