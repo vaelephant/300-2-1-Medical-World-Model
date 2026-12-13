@@ -1,3 +1,4 @@
+import PipelineMonitor from "../components/PipelineMonitor"
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { FileBox, RefreshCw } from "lucide-react"
@@ -64,6 +65,7 @@ export default function TrainingPage({
   evaluationOnly?: boolean
 }) {
 
+  const [pipelineView, setPipelineView] = useState(false)
   const [selected, setSelected] = useState("")
   const [evaluationTab, setEvaluationTab] = useState<"Models" | "Calibration">("Models")
   const [tab, setTab] =
@@ -173,8 +175,9 @@ export default function TrainingPage({
         </div>
       </header>
 
+      {!evaluationOnly && <div className="flex gap-4 border-b" style={{borderColor:"var(--border)"}}>{["Training", "Pipeline"].map((name,i)=><button key={name} className={`text-xs py-3 border-b-2 ${pipelineView === Boolean(i) ? "border-red-600 font-medium" : "border-transparent muted"}`} onClick={()=>setPipelineView(Boolean(i))}>{name}</button>)}</div>}
       {evaluationOnly && <div className="flex gap-5 border-b" style={{ borderColor: "var(--border)" }}>{(["Models", "Calibration"] as const).map(name => <button key={name} onClick={() => setEvaluationTab(name)} className={`text-xs py-3 border-b-2 ${evaluationTab === name ? "border-red-600 font-medium" : "border-transparent muted"}`}>{name}</button>)}</div>}
-      {evaluationOnly && evaluationTab === "Calibration" ? <CalibrationEvaluation /> : <>
+      {!evaluationOnly && pipelineView ? <PipelineMonitor /> : evaluationOnly && evaluationTab === "Calibration" ? <CalibrationEvaluation /> : <>
       {error && (
         <div className="panel p-4 text-sm text-red-500">
           {String(error)}

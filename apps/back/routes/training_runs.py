@@ -135,6 +135,27 @@ def summarize_run(path: Path) -> dict:
     }
 
 
+@router.get("/pipeline/status")
+def pipeline_status():
+    rows = []
+    for path in sorted(ARTIFACTS_DIR.glob("experiments/*/pipeline/status.json")):
+        if not path.resolve().is_relative_to(ARTIFACTS_DIR):
+            continue
+        status = read_json(path)
+        if not isinstance(status, dict):
+            continue
+        stage = status.get("current_stage")
+        log = ""
+        if stage in ("observation", "dynamics", "joint", "uncertainty", "cohorts", "calibration", "evaluation"):
+            log_path = path.parent / (stage + ".log")
+            if log_path.is_file() and log_path.resolve().is_relative_to(ARTIFACTS_DIR):
+                with log_path.open("rb") as f:
+                    f.seek(max(0, log_path.stat().st_size - 16384))
+                    log = f.read(16384).decode("utf-8", errors="replace")
+        rows.append({"id": path.parent.parent.name, "status": status, "log": log})
+    return {"pipelines": rows}
+
+
 @router.get("")
 def list_runs():
 
