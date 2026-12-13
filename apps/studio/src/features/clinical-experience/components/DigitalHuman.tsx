@@ -24,7 +24,11 @@ export default function DigitalHuman({ day }: Props) {
           alt="Scientific anatomical torso with liver highlighted in medical red"
           draggable={false}
         />
-        <svg viewBox="0 0 400 500" aria-hidden>
+        <svg
+          viewBox="0 0 400 500"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden
+        >
           <circle cx="176" cy="242" r="3" fill="#D92D35" />
           <polyline
             points="176,242 118,224 44,224"

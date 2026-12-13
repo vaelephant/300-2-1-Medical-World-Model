@@ -28,13 +28,34 @@
   color: var(--ce-on);
   background: var(--ce-surface);
   font-family: var(--ce-font);
+  font-size: 13px;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
+  text-align: left;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Escape Vite/demo #root constraints if present */
+html:has(.clinical-experience),
+body:has(.clinical-experience),
+#root:has(.clinical-experience) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-align: left !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100%;
+  overflow: hidden;
 }
 
 .clinical-experience *,
@@ -55,6 +76,7 @@
 /* —— Header 48px —— */
 .ce-header {
   height: 48px;
+  max-height: 48px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -63,6 +85,7 @@
   padding: 0 var(--ce-gutter-xl);
   background: var(--ce-container);
   border-bottom: 1px solid var(--ce-outline-v);
+  overflow: hidden;
 }
 
 .ce-brand {
@@ -95,6 +118,17 @@
   display: flex;
   align-items: baseline;
   gap: var(--ce-gutter-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 1280px) {
+  .ce-brand-sub-zh,
+  .ce-chip-org {
+    display: none;
+  }
+  .ce-patient-chip .ce-label-sm {
+    display: none;
+  }
 }
 
 .ce-brand-sub-en {
@@ -207,6 +241,8 @@
 
 /* —— Nav 44px —— */
 .ce-nav {
+  height: 44px;
+  max-height: 44px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -215,13 +251,32 @@
   padding: 0 var(--ce-gutter-xl);
   background: var(--ce-container);
   border-bottom: 1px solid var(--ce-outline-v);
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .ce-nav-list {
   display: flex;
   align-items: center;
   gap: var(--ce-gutter-xl);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ce-nav-list::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1280px) {
+  .ce-nav > .ce-mono {
+    display: none;
+  }
+  .ce-nav-list {
+    gap: 16px;
+  }
+  .ce-nav-item .zh {
+    display: none;
+  }
 }
 
 .ce-nav-item {
@@ -329,30 +384,63 @@
   gap: var(--ce-gutter-lg);
   flex: 1;
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
+  width: 100%;
 }
 
 .ce-grid {
   flex: 1;
   min-height: 0;
+  min-width: 0;
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr);
   gap: var(--ce-gutter-lg);
   align-items: stretch;
 }
 
-@media (max-width: 1280px) {
+/* Keep Stitch 3-column composition; densify gutters before wrapping */
+@media (max-width: 1440px) {
+  .ce-main {
+    padding: 16px;
+    gap: 12px;
+  }
   .ce-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ce-panel {
+    padding: 12px;
+    gap: 12px;
+  }
+  .ce-title-row h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ce-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .ce-panel-right {
     grid-column: 1 / -1;
+    max-height: 42%;
+  }
+  .ce-anatomy {
+    min-height: 0;
   }
 }
 
 @media (max-width: 900px) {
   .ce-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    overflow: auto;
+  }
+  .ce-panel-right {
+    grid-column: auto;
+    max-height: none;
   }
   .ce-main {
     overflow: auto;
@@ -361,6 +449,12 @@
     height: auto;
     min-height: 100dvh;
     overflow: auto;
+  }
+  html:has(.clinical-experience),
+  body:has(.clinical-experience),
+  #root:has(.clinical-experience) {
+    overflow: auto;
+    height: auto;
   }
 }
 
@@ -373,6 +467,7 @@
   flex-direction: column;
   gap: var(--ce-gutter-lg);
   min-height: 0;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -611,8 +706,8 @@
 }
 
 .ce-anatomy-stage img {
-  max-height: min(500px, 100%);
-  max-width: 72%;
+  max-height: 100%;
+  max-width: min(72%, 420px);
   width: auto;
   height: auto;
   object-fit: contain;
@@ -629,6 +724,12 @@
   pointer-events: none;
 }
 
+@media (max-height: 800px), (max-width: 1280px) {
+  .ce-anatomy-stage svg {
+    display: none;
+  }
+}
+
 .ce-anatomy-foot {
   flex-shrink: 0;
   padding-top: var(--ce-gutter-sm);
@@ -642,12 +743,25 @@
   color: var(--ce-variant);
 }
 
-/* Right observations */
+/* Right observations — keep cards readable; matrix yields height first */
 .ce-obs-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--ce-gutter-sm);
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow: auto;
+  align-content: start;
+  scrollbar-width: thin;
+}
+
+.ce-panel-right {
+  overflow: hidden;
+}
+
+.ce-panel-right > .ce-latent {
+  flex: 0 1 auto;
+  min-height: 0;
 }
 
 .ce-obs-card {
@@ -704,12 +818,13 @@
 }
 
 .ce-latent {
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--ce-gutter-sm);
-  justify-content: flex-end;
+  margin-top: auto;
+  overflow: hidden;
 }
 
 .ce-latent-head {
@@ -717,22 +832,85 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
 }
 
+/* Stitch latent heatmap: fixed row height — never aspect-ratio explode */
 .ce-matrix {
+  --ce-matrix-row: 16px;
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
+  grid-auto-rows: var(--ce-matrix-row);
   gap: 4px;
   padding: 8px;
   background: var(--ce-surface);
   border: 1px solid var(--ce-outline-v);
   border-radius: var(--ce-radius);
+  flex: 0 0 auto;
+  width: 100%;
+  max-height: calc(var(--ce-matrix-row) * 8 + 4px * 7 + 16px);
+  overflow: hidden;
 }
 
 .ce-matrix-cell {
-  aspect-ratio: 1;
+  width: 100%;
+  height: var(--ce-matrix-row);
   border-radius: 2px;
-  min-height: 8px;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+@media (max-height: 900px) {
+  .ce-matrix {
+    --ce-matrix-row: 12px;
+    gap: 3px;
+    padding: 6px;
+  }
+  .ce-htimeline {
+    padding: 8px 16px;
+  }
+  .ce-title-row h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+
+@media (max-height: 760px) {
+  .ce-matrix {
+    --ce-matrix-row: 8px;
+    gap: 2px;
+    padding: 4px;
+  }
+  .ce-obs-grid {
+    min-height: 110px;
+  }
+  .ce-obs-card {
+    padding: 8px;
+  }
+  .ce-obs-card .val {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .ce-obs-card svg {
+    width: 56px;
+    height: 22px;
+  }
+  .ce-latent-legend {
+    display: none;
+  }
+  .ce-latent-head > div > span:last-child {
+    display: none;
+  }
+  .ce-main {
+    padding: 12px;
+    gap: 10px;
+  }
+  .ce-journey {
+    gap: 10px;
+  }
+  .ce-htimeline .ce-track {
+    padding: 4px 0 0;
+  }
 }
 
 .ce-latent-legend {
