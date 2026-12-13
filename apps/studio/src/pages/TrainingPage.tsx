@@ -37,6 +37,21 @@ function fmt(value: number | null | undefined) {
     : value.toFixed(4)
 }
 
+function fmtRunTime(ts?: number) {
+  if (!ts) return ""
+  const d = new Date(ts * 1000)
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function runOptionLabel(run: {
+  id: string
+  modified_at?: number
+}) {
+  const when = fmtRunTime(run.modified_at)
+  return when ? `${run.id} · ${when}` : run.id
+}
+
 function EvaluationPanels({
   evaluation,
 }: {
@@ -77,18 +92,16 @@ export default function TrainingPage({
     refetchInterval: 3000,
   })
 
-  const runs = (runsQuery.data ?? []).filter(r => r.model !== "MWM-C")
+  const runs = [...(runsQuery.data ?? [])]
+    .filter(r => r.model !== "MWM-C")
+    .sort(
+      (a, b) =>
+        (b.modified_at ?? 0) - (a.modified_at ?? 0) ||
+        b.id.localeCompare(a.id),
+    )
 
-  // 优先展示正式实验，而不是 smoke test。
-  const runId =
-    selected ||
-    runs.find(r => r.id === "mwm-u-v1-01")?.id ||
-    runs.find(r => r.id === "mwm-u-v01")?.id ||
-    runs.find(r => r.id === "mwm-j-v01")?.id ||
-    runs.find(r => r.id === "mwm-p-v01")?.id ||
-    runs.find(r => r.id === "mwm-o-v01")?.id ||
-    runs[0]?.id ||
-    ""
+  // 默认选中最近更新的实验；用户手动选择后保持不变。
+  const runId = selected || runs[0]?.id || ""
 
   const detailQuery = useQuery({
     queryKey: ["training-run", runId],
@@ -136,7 +149,7 @@ export default function TrainingPage({
         <div className="flex gap-2 items-center">
 
           <select
-            className="control"
+            className="control min-w-[22rem] max-w-[36rem]"
             value={runId}
             onChange={event =>
               setSelected(event.target.value)
@@ -153,7 +166,7 @@ export default function TrainingPage({
                 key={run.id}
                 value={run.id}
               >
-                {run.id}
+                {runOptionLabel(run)}
               </option>
             ))}
           </select>

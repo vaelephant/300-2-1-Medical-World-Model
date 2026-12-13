@@ -6,6 +6,7 @@ export interface TrainingRun {
   version: string | null
   status: "completed" | "incomplete"
   research_only: boolean
+  modified_at?: number
   epoch: number
   max_epochs: number | null
   train_loss: number | null

@@ -80,6 +80,30 @@ def resolve_run(run_id: str) -> Path:
     return path
 
 
+def run_modified_at(path: Path) -> float:
+    """Newest mtime among key training artifacts (fallback: directory)."""
+
+    stamps = []
+    for name in (
+        "evaluation.json",
+        "history.json",
+        "best.pt",
+        "config.json",
+    ):
+        artifact = path / name
+        if artifact.is_file() and not artifact.is_symlink():
+            try:
+                stamps.append(artifact.stat().st_mtime)
+            except OSError:
+                continue
+    if stamps:
+        return max(stamps)
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def summarize_run(path: Path) -> dict:
 
     config = read_json(
@@ -112,6 +136,7 @@ def summarize_run(path: Path) -> dict:
         "training_stage": config.get("training_stage"),
         "status": status,
         "research_only": True,
+        "modified_at": run_modified_at(path),
         "epoch": latest.get("epoch", 0),
         "max_epochs": config.get("epochs"),
         "train_loss": latest.get("train_loss", latest.get("train_nll")),
@@ -183,6 +208,15 @@ def list_runs():
             continue
         summary = summarize_run(path)
         runs.append(summary)
+
+    # Newest activity first (dropdown / Training Center).
+    runs.sort(
+        key=lambda row: (
+            float(row.get("modified_at") or 0.0),
+            str(row.get("id") or ""),
+        ),
+        reverse=True,
+    )
 
     return {"runs": runs}
 
