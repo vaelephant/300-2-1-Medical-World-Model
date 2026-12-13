@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 
@@ -173,7 +173,7 @@ class SimulationRequest(BaseModel):
 
 
 @router.get("/status")
-def status():
+def status(raw: Request):
     treatments: list[str] = []
     try:
         from packages.data.dataset import TREATMENT_MODALITIES
@@ -188,6 +188,12 @@ def status():
         models.append({"id": key, "label": key[2:] if key.startswith("d:") else path.parent.name,
                        "calibration_available": calibration is not None,
                        "calibration_id": calibration.parent.name if calibration else None})
+    if getattr(raw.app.state, "package_engine", None) is not None:
+        try:
+            release_service(raw)
+            models.insert(0, {"id":"release:active","label":"TSD · MWM 1.0 · Release","calibration_available":True,"calibration_id":"Release calibration"})
+        except (ValueError, OSError, KeyError):
+            pass
     return {
         "models": models,
         "ready": bool(models),
@@ -201,23 +207,36 @@ def status():
     }
 
 
+def release_service(raw: Request):
+    from apps.back.routes.package_inference import get_package_engine
+    from apps.back.services.release_simulation import ReleaseSimulation
+    engine = get_package_engine(raw)
+    return ReleaseSimulation(engine, os.getenv("MWM_PACKAGE","artifacts/releases/tsd-mwm-1.0"), ROOT)
+
+
+def select_service(raw, model_id, calibrated=False):
+    if model_id == "release:active":
+        return release_service(raw)
+    return get_service(model_id, calibrated)
+
+
 @router.get("/patients")
-def patients(model_id: str = "default"):
-    return {"patients": get_service(model_id).list_patients()}
+def patients(raw: Request, model_id: str = "default"):
+    return {"patients": select_service(raw, model_id).list_patients()}
 
 
 @router.get("/patients/{patient_id}")
-def patient(patient_id: str, model_id: str = "default"):
+def patient(patient_id: str, raw: Request, model_id: str = "default"):
     try:
-        return get_service(model_id).get_patient(patient_id)
+        return select_service(raw, model_id).get_patient(patient_id)
     except KeyError as exc:
         raise HTTPException(404, "患者不存在") from exc
 
 
 @router.post("/forecast")
-def forecast(request: SimulationRequest):
+def forecast(request: SimulationRequest, raw: Request):
     try:
-        return get_service(request.model_id, request.interval_method == "conformal").simulate(**request.model_dump(exclude={"model_id"}))
+        return select_service(raw, request.model_id, request.interval_method == "conformal").simulate(**request.model_dump(exclude={"model_id"}))
     except KeyError as exc:
         raise HTTPException(404, "患者不存在") from exc
     except ValueError as exc:
