@@ -160,6 +160,31 @@ def summarize_run(path: Path) -> dict:
     }
 
 
+@router.get("/releases/list")
+def list_releases():
+    rows = []
+    for path in sorted(ARTIFACTS_DIR.glob("releases/*/manifest.json")):
+        if not path.resolve().is_relative_to(ARTIFACTS_DIR):
+            continue
+        manifest = read_json(path)
+        if not isinstance(manifest, dict) or manifest.get("format") != "mwm-package-v1":
+            continue
+        files = manifest.get("files", {})
+        expected = {"model.pt", "calibration.json", "config.json", "schema.json", "evaluation.json", "MODEL_CARD.md"}
+        def file_digest(name):
+            with (path.parent / name).open("rb") as f:
+                return hashlib.file_digest(f, "sha256").hexdigest()
+        valid = set(files) == expected and all(
+            (path.parent / name).is_file() and not (path.parent / name).is_symlink()
+            and (path.parent / name).resolve().is_relative_to(ARTIFACTS_DIR)
+            and file_digest(name) == files[name]
+            for name in expected
+        )
+        rows.append({"id": path.parent.name, "manifest": manifest, "integrity_verified": valid,
+                     "schema": read_json(path.parent / "schema.json") if valid else None})
+    return {"releases": rows}
+
+
 @router.get("/pipeline/status")
 def pipeline_status():
     rows = []
