@@ -61,86 +61,92 @@
       if (value != null) el.textContent = value
     })
 
-    document.querySelectorAll("[data-locale-btn]").forEach((btn) => {
-      const active = btn.getAttribute("data-locale-btn") === mode
-      btn.setAttribute("aria-pressed", active ? "true" : "false")
-      btn.dataset.active = active ? "true" : "false"
-    })
+    const select = document.getElementById("mwm-i18n-select")
+    if (select && select.value !== mode) select.value = mode
   }
 
   function injectStyles() {
     if (document.getElementById("mwm-i18n-style")) return
     const style = document.createElement("style")
     style.id = "mwm-i18n-style"
+    /* Compact shadcn-style Select trigger (h-7 / text-xs) */
     style.textContent = `
-      .mwm-i18n-switch {
+      .mwm-i18n-select-wrap {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 2px;
-        padding: 2px;
-        background: #F5F5F7;
-        border: 1px solid #E5E5E5;
-        border-radius: 4px;
         flex-shrink: 0;
       }
-      .mwm-i18n-switch button {
+      .mwm-i18n-select-wrap::after {
+        content: "";
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        pointer-events: none;
+        transform: translateY(-60%) rotate(45deg);
+        border-right: 1.5px solid #707070;
+        border-bottom: 1.5px solid #707070;
+      }
+      #mwm-i18n-select {
         appearance: none;
-        border: 0;
-        background: transparent;
-        color: #707070;
-        font-family: Inter, "PingFang SC", "Noto Sans SC", sans-serif;
-        font-size: 11px;
-        font-weight: 500;
-        letter-spacing: 0.2px;
-        line-height: 14px;
-        padding: 4px 8px;
-        border-radius: 3px;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .mwm-i18n-switch button:hover {
-        color: #171717;
-      }
-      .mwm-i18n-switch button[data-active="true"] {
+        -webkit-appearance: none;
+        height: 28px;
+        min-width: 72px;
+        padding: 0 24px 0 10px;
+        border: 1px solid #E5E5E5;
+        border-radius: 6px;
         background: #FFFFFF;
         color: #171717;
-        border: 1px solid #E5E5E5;
+        font-family: Inter, "PingFang SC", "Noto Sans SC", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        line-height: 16px;
+        cursor: pointer;
+        outline: none;
+        box-shadow: none;
       }
-      html[data-locale="en"] .font-cjk[data-i18n-visible],
-      html[data-locale="zh"] .mwm-i18n-en-only {
-        /* visibility handled via [hidden] */
+      #mwm-i18n-select:hover {
+        background: #F5F5F7;
+      }
+      #mwm-i18n-select:focus-visible {
+        border-color: #A3A3A3;
+        box-shadow: 0 0 0 2px rgba(23, 23, 23, 0.08);
       }
     `
     document.head.appendChild(style)
   }
 
   function injectSwitcher() {
-    if (document.getElementById("mwm-i18n-switch")) return
+    if (document.getElementById("mwm-i18n-select")) return
     const headerActions =
       document.querySelector("header .flex.items-center.gap-gutter-md:last-child") ||
       document.querySelector("header > div:last-child")
     if (!headerActions) return
 
     const wrap = document.createElement("div")
-    wrap.id = "mwm-i18n-switch"
-    wrap.className = "mwm-i18n-switch"
-    wrap.setAttribute("role", "group")
-    wrap.setAttribute("aria-label", "Language")
+    wrap.className = "mwm-i18n-select-wrap"
 
+    const select = document.createElement("select")
+    select.id = "mwm-i18n-select"
+    select.setAttribute("aria-label", "Language")
     ;[
       ["bilingual", "双语"],
       ["en", "EN"],
       ["zh", "中文"],
     ].forEach(([mode, label]) => {
-      const btn = document.createElement("button")
-      btn.type = "button"
-      btn.setAttribute("data-locale-btn", mode)
-      btn.textContent = label
-      btn.addEventListener("click", () => setMode(mode))
-      wrap.appendChild(btn)
+      const opt = document.createElement("option")
+      opt.value = mode
+      opt.textContent = label
+      select.appendChild(opt)
     })
+    select.value = getMode()
+    select.addEventListener("change", () => setMode(select.value))
 
-    // Insert before Studio / Presentation controls
+    wrap.appendChild(select)
+
     const studio = headerActions.querySelector('a[href="/"]')
     if (studio) headerActions.insertBefore(wrap, studio)
     else headerActions.appendChild(wrap)
