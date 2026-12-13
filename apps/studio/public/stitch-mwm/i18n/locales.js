@@ -33,12 +33,12 @@ window.MWM_I18N_STRINGS = {
 
   // —— Scene 01 ——
   "journey.title": {
-    en: "Understanding the Patient.",
-    zh: "从患者全病程数据中重建疾病状态。",
+    en: "Understanding the Patient",
+    zh: "从患者全病程数据中重建疾病状态",
   },
   "journey.subtitle": {
-    en: "Reconstruct disease state from longitudinal patient data.",
-    zh: "从患者全病程数据中重建疾病状态。",
+    en: "Reconstruct disease state from longitudinal patient data",
+    zh: "从患者全病程数据中重建疾病状态",
   },
   "journey.context": { en: "Patient Context", zh: "患者背景" },
   "journey.diagnosis": { en: "Diagnosis", zh: "诊断" },
@@ -121,12 +121,12 @@ window.MWM_I18N_STRINGS = {
 
   // —— Scene 02 ——
   "evolution.title": {
-    en: "Understanding Disease Through Dynamics.",
-    zh: "理解疾病状态随时间的演化。",
+    en: "Understanding Disease Through Dynamics",
+    zh: "理解疾病状态随时间的演化",
   },
   "evolution.subtitle": {
-    en: "Understand how disease state evolves over time.",
-    zh: "理解疾病状态随时间的演化。",
+    en: "Understand how disease state evolves over time",
+    zh: "理解疾病状态随时间的演化",
   },
   "evolution.pca": {
     en: "Latent State-Space Trajectory (2D PCA Projection)",
@@ -142,12 +142,12 @@ window.MWM_I18N_STRINGS = {
 
   // —— Scene 03 ——
   "prediction.title": {
-    en: "Seeing the Possible Future.",
-    zh: "预测未来患者状态及其不确定性。",
+    en: "Seeing the Possible Future",
+    zh: "预测未来患者状态及其不确定性",
   },
   "prediction.subtitle": {
-    en: "Forecast future patient state and its uncertainty.",
-    zh: "预测未来患者状态及其不确定性。",
+    en: "Forecast future patient state and its uncertainty",
+    zh: "预测未来患者状态及其不确定性",
   },
   "prediction.horizon": { en: "Horizon:", zh: "预测步数：" },
   "prediction.interval": { en: "Interval:", zh: "时间间隔：" },
@@ -164,12 +164,12 @@ window.MWM_I18N_STRINGS = {
 
   // —— Scene 04 ——
   "simulation.title": {
-    en: "One Patient. Multiple Possible Futures.",
-    zh: "同一个患者，不同的未来。",
+    en: "One Patient. Multiple Possible Futures",
+    zh: "同一个患者，不同的未来",
   },
   "simulation.subtitle": {
-    en: "One patient. Multiple possible futures.",
-    zh: "同一个患者，不同的未来。",
+    en: "One patient. Multiple possible futures",
+    zh: "同一个患者，不同的未来",
   },
   "simulation.shared": { en: "Shared Origin t₀:", zh: "共享起点 t₀：" },
   "simulation.overlay": { en: "Overlay View", zh: "叠加视图" },
@@ -201,12 +201,12 @@ window.MWM_I18N_STRINGS = {
 
   // —— Scene 05 ——
   "update.title": {
-    en: "A Digital Twin That Evolves With the Patient.",
-    zh: "随患者真实观测持续更新的数字孪生。",
+    en: "A Digital Twin That Evolves With the Patient",
+    zh: "随患者真实观测持续更新的数字孪生",
   },
   "update.subtitle": {
-    en: "A digital twin that evolves with real patient observations.",
-    zh: "随患者真实观测持续更新的数字孪生。",
+    en: "A digital twin that evolves with real patient observations",
+    zh: "随患者真实观测持续更新的数字孪生",
   },
   "update.reveal": {
     en: "Reveal Next Observation",
