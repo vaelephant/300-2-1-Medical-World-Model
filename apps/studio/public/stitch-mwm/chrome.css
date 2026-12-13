@@ -1,0 +1,21 @@
+/* Quiet scene titles — instrument caption, not slogan billboard */
+.mwm-scene-title {
+  gap: 2px !important;
+}
+
+.mwm-scene-title h1 {
+  font-size: 18px !important;
+  line-height: 24px !important;
+  letter-spacing: -0.25px !important;
+  font-weight: 500 !important;
+  color: #171717 !important;
+}
+
+.mwm-scene-title p,
+.mwm-scene-title .font-cjk {
+  font-size: 12px !important;
+  line-height: 18px !important;
+  letter-spacing: 0.1px !important;
+  color: #707070 !important;
+  margin: 0 !important;
+}

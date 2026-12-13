@@ -34,7 +34,7 @@ window.MWM_I18N_STRINGS = {
   // —— Scene 01 ——
   "journey.title": {
     en: "Understanding the Patient.",
-    zh: "理解患者。",
+    zh: "从患者全病程数据中重建疾病状态。",
   },
   "journey.subtitle": {
     en: "Reconstruct disease state from longitudinal patient data.",
@@ -122,7 +122,7 @@ window.MWM_I18N_STRINGS = {
   // —— Scene 02 ——
   "evolution.title": {
     en: "Understanding Disease Through Dynamics.",
-    zh: "通过动力学理解疾病。",
+    zh: "理解疾病状态随时间的演化。",
   },
   "evolution.subtitle": {
     en: "Understand how disease state evolves over time.",
@@ -143,7 +143,7 @@ window.MWM_I18N_STRINGS = {
   // —— Scene 03 ——
   "prediction.title": {
     en: "Seeing the Possible Future.",
-    zh: "看见可能的未来。",
+    zh: "预测未来患者状态及其不确定性。",
   },
   "prediction.subtitle": {
     en: "Forecast future patient state and its uncertainty.",
@@ -202,7 +202,7 @@ window.MWM_I18N_STRINGS = {
   // —— Scene 05 ——
   "update.title": {
     en: "A Digital Twin That Evolves With the Patient.",
-    zh: "随患者演化的数字孪生。",
+    zh: "随患者真实观测持续更新的数字孪生。",
   },
   "update.subtitle": {
     en: "A digital twin that evolves with real patient observations.",
