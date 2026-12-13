@@ -805,6 +805,9 @@ def main() -> None:
             "all",
             "observation",
             "dynamics",
+            "joint",
+            "uncertainty",
+            "calibration",
         ],
         default="all",
     )
@@ -843,6 +846,7 @@ def main() -> None:
         default=None,
         help="仅使用前 N 名患者（按 ID 排序后截断），覆盖配置 data.max_patients",
     )
+    parser.add_argument("--resume", action="store_true", help="Resume completed pipeline stages")
     args = parser.parse_args()
 
     # 所有配置中的相对路径统一以项目根目录为准。
@@ -850,6 +854,15 @@ def main() -> None:
 
     os.chdir(PROJECT_ROOT)
 
+    raw = json.loads(source_config.read_text(encoding="utf-8"))
+    if "pipeline" in raw:
+        if args.force or args.benchmark or args.diagnose_data or args.max_patients is not None:
+            parser.error("Pipeline does not support --force, --benchmark, --diagnose-data or --max-patients")
+        from packages.training.pipeline import run_pipeline
+        run_pipeline(raw, stage=args.stage, resume=args.resume, dry_run=args.dry_run, device=args.device)
+        return
+    if args.resume or args.stage not in ("all", "observation", "dynamics"):
+        parser.error("This option requires a pipeline configuration")
     config = load_config(source_config)
     if args.device is not None:
         config.runtime.device = args.device
