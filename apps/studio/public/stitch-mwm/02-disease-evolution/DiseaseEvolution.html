@@ -109,8 +109,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <span class="text-light-outline-variant">|</span>
         <div class="flex items-baseline gap-gutter-sm">
-          <span class="font-label text-label-md text-light-on-surface">Medical World Model</span>
-          <span class="font-cjk text-cjk-label text-light-on-surface-variant">医疗世界模型</span>
+          <span class="font-label text-label-md text-light-on-surface" data-i18n="chrome.brand.en" data-i18n-force="en" data-i18n-visible="bilingual,en">Medical World Model</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant" data-i18n="chrome.brand.zh" data-i18n-force="zh" data-i18n-visible="bilingual,zh">医疗世界模型</span>
         </div>
         <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-sm py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">DR.SeeK</span>
       </div>
@@ -120,18 +120,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="w-1.5 h-1.5 rounded-full bg-medical-red inline-block"></span>
           <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">PT-HCC-0419</span>
           <span class="text-light-outline-variant">·</span>
-          <span class="font-label text-label-sm text-light-on-surface-variant">Male · 58y · HCC</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-i18n="chrome.patient.meta">Male · 58y · HCC</span>
         </div>
         <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.0.4-ODE</span>
 
         
-        <a href="/" target="_parent" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none">
-          Studio
-        </a>
+        <a href="/" target="_parent" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none"><span data-i18n="chrome.studio">Studio</span></a>
 
         <button id="btn-presentation" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePresentationMode()" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[15px] text-medical-red" aria-hidden="true">smart_display</span>
-          <span data-design-text-token="label-sm">Presentation Mode</span>
+          <span data-design-text-token="label-sm" data-i18n="chrome.presentation">Presentation Mode</span>
         </button>
 
         <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" onclick="toggleFullscreen()" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
@@ -145,32 +143,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-center gap-gutter-xl">
         <a href="../01-patient-journey/PatientJourney.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
           <span class="font-mono text-mono-sm tabular-nums">01</span>
-          <span class="font-label text-label-md">Patient Journey</span>
-          <span class="font-cjk text-cjk-label">患者全病程</span>
+          <span class="font-label text-label-md" data-i18n="nav.journey" data-i18n-force="en" data-i18n-visible="bilingual,en">Patient Journey</span>
+          <span class="font-cjk text-cjk-label" data-i18n="nav.journey" data-i18n-force="zh" data-i18n-visible="bilingual,zh">患者全病程</span>
         </a>
         <a href="../02-disease-evolution/DiseaseEvolution.html" aria-current="page" class="py-gutter-md border-b-2 border-medical-red text-light-on-surface flex items-baseline gap-gutter-sm">
           <span class="font-mono text-mono-sm text-medical-red tabular-nums">02</span>
-          <span class="font-label text-label-md">Disease Evolution</span>
-          <span class="font-cjk text-cjk-label text-light-on-surface-variant">疾病演化建模</span>
+          <span class="font-label text-label-md" data-i18n="nav.evolution" data-i18n-force="en" data-i18n-visible="bilingual,en">Disease Evolution</span>
+          <span class="font-cjk text-cjk-label" data-i18n="nav.evolution" data-i18n-force="zh" data-i18n-visible="bilingual,zh">疾病演化建模</span>
         </a>
         <a href="../03-future-prediction/FuturePrediction.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
           <span class="font-mono text-mono-sm tabular-nums">03</span>
-          <span class="font-label text-label-md">Future Prediction</span>
-          <span class="font-cjk text-cjk-label">未来病情预测</span>
+          <span class="font-label text-label-md" data-i18n="nav.prediction" data-i18n-force="en" data-i18n-visible="bilingual,en">Future Prediction</span>
+          <span class="font-cjk text-cjk-label" data-i18n="nav.prediction" data-i18n-force="zh" data-i18n-visible="bilingual,zh">未来病情预测</span>
         </a>
         <a href="../04-treatment-simulation/TreatmentSimulation.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
           <span class="font-mono text-mono-sm tabular-nums">04</span>
-          <span class="font-label text-label-md">Treatment Simulation</span>
-          <span class="font-cjk text-cjk-label">治疗情景推演</span>
+          <span class="font-label text-label-md" data-i18n="nav.simulation" data-i18n-force="en" data-i18n-visible="bilingual,en">Treatment Simulation</span>
+          <span class="font-cjk text-cjk-label" data-i18n="nav.simulation" data-i18n-force="zh" data-i18n-visible="bilingual,zh">治疗情景推演</span>
         </a>
         <a href="../05-digital-twin-update/DigitalTwinUpdate.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
           <span class="font-mono text-mono-sm tabular-nums">05</span>
-          <span class="font-label text-label-md">Digital Twin Update</span>
-          <span class="font-cjk text-cjk-label">数字孪生更新</span>
+          <span class="font-label text-label-md" data-i18n="nav.update" data-i18n-force="en" data-i18n-visible="bilingual,en">Digital Twin Update</span>
+          <span class="font-cjk text-cjk-label" data-i18n="nav.update" data-i18n-force="zh" data-i18n-visible="bilingual,zh">数字孪生更新</span>
         </a>
       </div>
       <div class="flex items-center gap-gutter-md">
-        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Origin t₀: 2025-11-14</span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-i18n="chrome.origin">Origin t₀: 2025-11-14</span>
       </div>
     </nav>
 
@@ -180,12 +178,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Bilingual Page Title Row -->
       <div class="flex items-end justify-between">
         <div class="flex flex-col gap-gutter-xs">
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
-            Understanding Disease Through Dynamics.
-          </h1>
-          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle">
-            理解疾病状态随时间的演化。
-          </p>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" data-i18n="evolution.title">Understanding Disease Through Dynamics.</h1>
+          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle" data-i18n="evolution.subtitle" data-i18n-force="zh" data-i18n-visible="bilingual">理解疾病状态随时间的演化。</p>
         </div>
         <div class="flex items-center gap-gutter-md">
           <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant font-mono text-mono-sm">
@@ -201,7 +195,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section class="col-span-8 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between">
           <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
             <div>
-              <h2 class="font-title text-title-sm text-light-on-surface">Latent State-Space Trajectory (2D PCA Projection)</h2>
+              <h2 class="font-title text-title-sm text-light-on-surface" class="font-title text-title-sm text-light-on-surface" data-i18n="evolution.pca">Latent State-Space Trajectory (2D PCA Projection)</h2>
               <p class="font-body text-body-sm text-light-on-surface-variant">
                 PCA coordinates represent mathematical latent-state projections, not disease severity or clinical risk.
               </p>
@@ -406,8 +400,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span>Simulation Horizon: +90d (2026-02-12)</span>
       </div>
       <div class="flex items-center gap-gutter-lg">
-        <span>Synthetic Patient</span>
-        <span>Research Use Only</span>
+        <span data-i18n="chrome.synthetic">Synthetic Patient</span>
+        <span data-i18n="chrome.research">Research Use Only</span>
       </div>
     </footer>
 
@@ -440,7 +434,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
       <span class="material-symbols-outlined text-[16px]">fullscreen</span>
     </button>
-    <button type="button" onclick="togglePresentationMode()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-gutter-sm">Exit</button>
+    <button type="button" onclick="togglePresentationMode()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-gutter-sm"><span data-i18n="pres.exit">Exit</span></button>
   </div>
 
   <script>
@@ -547,5 +541,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </script>
 
+
+
+  <script src="../i18n/locales.js"></script>
+  <script src="../i18n/i18n.js"></script>
 
 </body></html>
