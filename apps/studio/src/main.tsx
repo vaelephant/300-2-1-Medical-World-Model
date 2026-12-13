@@ -24,6 +24,7 @@ import PatientCoursePage from "./pages/PatientCoursePage"
 
 import FeatureEngineering from "./pages/FeatureEngineering"
 import HospitalDataFeasibility from "./pages/HospitalDataFeasibility"
+import ClinicalExperience from "./features/clinical-experience/ClinicalExperience"
 import "./global.css"
 
 const queryClient = new QueryClient({
@@ -43,6 +44,10 @@ createRoot(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
+            <Route
+              path="/clinical-experience"
+              element={<ClinicalExperience />}
+            />
             <Route element={<Layout />}>
               <Route index element={<OverviewPage />} />
               <Route path="/patients" element={<PatientCoursePage />} />

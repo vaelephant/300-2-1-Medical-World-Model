@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
   ChartColumn,
   Database,
+  HeartPulse,
   Hospital,
   Waypoints,
   Menu,
@@ -53,6 +54,11 @@ const navigation = [
     title: "SIMULATION",
     items: [
       { name: "Simulation Lab", path: "/simulation", icon: Waypoints },
+      {
+        name: "Clinical Experience",
+        path: "/clinical-experience",
+        icon: HeartPulse,
+      },
     ],
   },
 ]
