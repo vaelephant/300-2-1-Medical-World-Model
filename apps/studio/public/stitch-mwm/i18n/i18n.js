@@ -61,6 +61,12 @@
       if (value != null) el.textContent = value
     })
 
+    const labels = { bilingual: "双语", en: "EN", zh: "中文" }
+    const trigger = document.getElementById("mwm-i18n-trigger")
+    if (trigger) {
+      trigger.title = labels[mode] || mode
+      trigger.setAttribute("aria-label", "Language · " + (labels[mode] || mode))
+    }
     document.querySelectorAll("[data-locale-btn]").forEach((btn) => {
       const active = btn.getAttribute("data-locale-btn") === mode
       btn.setAttribute("aria-pressed", active ? "true" : "false")
@@ -72,81 +78,149 @@
     if (document.getElementById("mwm-i18n-style")) return
     const style = document.createElement("style")
     style.id = "mwm-i18n-style"
-    /* Minimal text links — no border / no fill */
+    /* Translate icon button — same footprint as fullscreen control */
     style.textContent = `
-      .mwm-i18n-minimal {
+      .mwm-i18n-root {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      #mwm-i18n-trigger {
+        appearance: none;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        flex-shrink: 0;
+        justify-content: center;
+        width: 28px;
         height: 28px;
+        padding: 0;
+        border-radius: 6px;
+        border: 1px solid #E5E5E5;
+        background: #FFFFFF;
+        color: #171717;
+        cursor: pointer;
+        transition: background 120ms ease-out;
       }
-      .mwm-i18n-minimal button {
+      #mwm-i18n-trigger:hover {
+        background: #F5F5F7;
+      }
+      #mwm-i18n-trigger .material-symbols-outlined {
+        font-size: 16px;
+        line-height: 1;
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+      }
+      #mwm-i18n-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 60;
+        min-width: 88px;
+        padding: 4px;
+        background: #FFFFFF;
+        border: 1px solid #E5E5E5;
+        border-radius: 6px;
+        box-shadow: 0 4px 16px rgba(23, 23, 23, 0.08);
+      }
+      #mwm-i18n-menu[hidden] {
+        display: none !important;
+      }
+      #mwm-i18n-menu button {
         appearance: none;
+        display: block;
+        width: 100%;
         border: 0;
         background: transparent;
-        padding: 0;
-        margin: 0;
-        color: #A3A3A3;
+        text-align: left;
+        padding: 6px 10px;
+        border-radius: 4px;
+        color: #707070;
         font-family: Inter, "PingFang SC", "Noto Sans SC", sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 500;
-        letter-spacing: 0.2px;
-        line-height: 14px;
+        letter-spacing: 0.1px;
         cursor: pointer;
       }
-      .mwm-i18n-minimal button:hover {
+      #mwm-i18n-menu button:hover {
+        background: #F5F5F7;
         color: #171717;
       }
-      .mwm-i18n-minimal button[data-active="true"] {
+      #mwm-i18n-menu button[data-active="true"] {
         color: #171717;
-      }
-      .mwm-i18n-minimal .sep {
-        color: #E5E5E5;
-        font-size: 11px;
-        user-select: none;
+        background: #F5F5F7;
       }
     `
     document.head.appendChild(style)
   }
 
   function injectSwitcher() {
-    if (document.getElementById("mwm-i18n-switch")) return
+    if (document.getElementById("mwm-i18n-root")) return
     const headerActions =
       document.querySelector("header .flex.items-center.gap-gutter-md:last-child") ||
       document.querySelector("header > div:last-child")
     if (!headerActions) return
 
-    const wrap = document.createElement("div")
-    wrap.id = "mwm-i18n-switch"
-    wrap.className = "mwm-i18n-minimal"
-    wrap.setAttribute("role", "group")
-    wrap.setAttribute("aria-label", "Language")
+    const root = document.createElement("div")
+    root.id = "mwm-i18n-root"
+    root.className = "mwm-i18n-root"
 
-    const items = [
+    const trigger = document.createElement("button")
+    trigger.type = "button"
+    trigger.id = "mwm-i18n-trigger"
+    trigger.setAttribute("aria-haspopup", "menu")
+    trigger.setAttribute("aria-expanded", "false")
+    const icon = document.createElement("span")
+    icon.className = "material-symbols-outlined"
+    icon.setAttribute("aria-hidden", "true")
+    icon.textContent = "translate"
+    trigger.appendChild(icon)
+
+    const menu = document.createElement("div")
+    menu.id = "mwm-i18n-menu"
+    menu.setAttribute("role", "menu")
+    menu.hidden = true
+
+    ;[
       ["bilingual", "双语"],
       ["en", "EN"],
       ["zh", "中文"],
-    ]
-    items.forEach(([mode, label], i) => {
-      if (i > 0) {
-        const sep = document.createElement("span")
-        sep.className = "sep"
-        sep.textContent = "/"
-        sep.setAttribute("aria-hidden", "true")
-        wrap.appendChild(sep)
-      }
+    ].forEach(([mode, label]) => {
       const btn = document.createElement("button")
       btn.type = "button"
+      btn.setAttribute("role", "menuitemradio")
       btn.setAttribute("data-locale-btn", mode)
       btn.textContent = label
-      btn.addEventListener("click", () => setMode(mode))
-      wrap.appendChild(btn)
+      btn.addEventListener("click", () => {
+        setMode(mode)
+        menu.hidden = true
+        trigger.setAttribute("aria-expanded", "false")
+      })
+      menu.appendChild(btn)
     })
 
+    function closeMenu() {
+      menu.hidden = true
+      trigger.setAttribute("aria-expanded", "false")
+    }
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation()
+      const open = menu.hidden
+      menu.hidden = !open
+      trigger.setAttribute("aria-expanded", open ? "true" : "false")
+    })
+
+    document.addEventListener("click", (e) => {
+      if (!root.contains(e.target)) closeMenu()
+    })
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu()
+    })
+
+    root.appendChild(trigger)
+    root.appendChild(menu)
+
     const studio = headerActions.querySelector('a[href="/"]')
-    if (studio) headerActions.insertBefore(wrap, studio)
-    else headerActions.appendChild(wrap)
+    if (studio) headerActions.insertBefore(root, studio)
+    else headerActions.appendChild(root)
   }
 
   function boot() {
