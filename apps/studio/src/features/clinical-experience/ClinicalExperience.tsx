@@ -1,39 +1,24 @@
-import "./clinical-experience.css"
-
-import { ClinicalProvider, useClinical } from "./ClinicalContext"
-import ClinicalLayout from "./ClinicalLayout"
-import PatientJourney from "./scenes/PatientJourney"
-import { SCENE_META } from "./types"
-
-function SceneRouter() {
-  const { scene } = useClinical()
-  const meta = SCENE_META.find((s) => s.id === scene)
-
-  if (scene === "journey") return <PatientJourney />
-
-  return (
-    <div className="ce-placeholder ce-panel">
-      <div>
-        <p className="ce-eyebrow">{meta?.en}</p>
-        <h2 className="ce-title-en mt-2">{meta?.en}</h2>
-        <p className="ce-title-zh">{meta?.zh}</p>
-        <p className="mt-4 text-sm" style={{ color: "var(--ce-muted)" }}>
-          Phase 1 delivers the application shell and Patient Journey.
-          This scene will arrive in a later phase with live model inference.
-        </p>
-      </div>
-    </div>
-  )
-}
-
+/**
+ * Clinical Experience Phase 1 presentation shell.
+ * Serves the Stitch export pixel-faithfully (HTML + assets under /stitch-mwm).
+ * Live model inference scenes can replace individual screens later without
+ * changing the visual system.
+ */
 export default function ClinicalExperience() {
   return (
-    <div className="clinical-experience">
-      <ClinicalProvider>
-        <ClinicalLayout>
-          <SceneRouter />
-        </ClinicalLayout>
-      </ClinicalProvider>
-    </div>
+    <iframe
+      title="TSD · MWM 1.0 — Clinical Experience"
+      src="/stitch-mwm/01-patient-journey/PatientJourney.html"
+      style={{
+        position: "fixed",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        border: 0,
+        margin: 0,
+        padding: 0,
+        background: "#F5F5F7",
+      }}
+    />
   )
 }

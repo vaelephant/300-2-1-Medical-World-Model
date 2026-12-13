@@ -1,10 +1,28 @@
+import { useMemo } from "react"
+
 import { useClinical } from "../ClinicalContext"
 import ClinicalMetricGrid from "../components/ClinicalMetricGrid"
 import ClinicalTimeline from "../components/ClinicalTimeline"
 import DigitalHuman from "../components/DigitalHuman"
-import LatentStateMatrix from "../components/LatentStateMatrix"
 import { presentationConfig } from "../presentation/presentation-config"
 import { FEATURE_KEYS } from "../types"
+
+function pickHistory(visits: { index: number; day: number; treatments: string[] }[], startIndex: number) {
+  const current = visits[startIndex]
+  const withTx = visits
+    .filter((v) => v.index < startIndex)
+    .filter((v) => v.treatments.some((t) => t && t !== "none"))
+  const first = visits[0]
+  const mid =
+    visits[Math.floor(startIndex / 2)] ??
+    visits[Math.max(0, startIndex - 3)]
+  const near = visits[Math.max(0, startIndex - 1)]
+  const uniq = new Map<number, (typeof visits)[0]>()
+  for (const v of [first, mid, ...withTx.slice(0, 2), near, current]) {
+    if (v) uniq.set(v.index, v)
+  }
+  return [...uniq.values()].sort((a, b) => a.index - b.index).slice(-5)
+}
 
 export default function PatientJourney() {
   const {
@@ -23,197 +41,210 @@ export default function PatientJourney() {
     presentationMode,
   } = useClinical()
 
-  if (error) {
-    return <div className="ce-error">{error}</div>
-  }
+  const historyNodes = useMemo(
+    () => pickHistory(visits, startIndex),
+    [visits, startIndex],
+  )
 
+  if (error) return <div className="ce-error">{error}</div>
   if (loading && visits.length === 0) {
     return (
       <div className="ce-placeholder">
-        <p>Loading synthetic patient course…</p>
+        <p className="ce-mono">Loading synthetic patient course…</p>
       </div>
     )
   }
 
-  const observed = currentVisit
-    ? FEATURE_KEYS.filter((k) => currentVisit.features[k] != null).length
-    : 0
-  const treatments = visits
-    .flatMap((v) => v.treatments)
-    .filter((t) => t && t !== "none")
-  const uniqueTreatments = [...new Set(treatments)]
+  const treatments = [
+    ...new Set(
+      visits.flatMap((v) => v.treatments).filter((t) => t && t !== "none"),
+    ),
+  ]
   const firstDay = visits[0]?.day ?? 0
   const lastDay = visits.at(-1)?.day ?? 0
+  const months = Math.max(1, Math.round((lastDay - firstDay) / 30))
+  const observedNow = currentVisit
+    ? FEATURE_KEYS.filter((k) => currentVisit.features[k] != null).length
+    : 0
+  const completeness = Math.round((observedNow / FEATURE_KEYS.length) * 1000) / 10
+
+  const labKeys = ["afp", "alt", "ast", "tbil", "albumin", "inr", "platelet", "creatinine"] as const
+  const imgKeys = ["tumor_size_cm", "tumor_number"] as const
+  const labPct = currentVisit
+    ? Math.round(
+        (labKeys.filter((k) => currentVisit.features[k] != null).length /
+          labKeys.length) *
+          100,
+      )
+    : 0
+  const imgPct = currentVisit
+    ? Math.round(
+        (imgKeys.filter((k) => currentVisit.features[k] != null).length /
+          imgKeys.length) *
+          100,
+      )
+    : 0
+
+  const curated = patients.filter((p) =>
+    (presentationConfig.demoPatientIds as readonly string[]).includes(
+      p.patient_id,
+    ),
+  )
+
+  const stamp = currentVisit
+    ? `Day ${Math.round(currentVisit.day)} · V${startIndex + 1}`
+    : "—"
 
   return (
     <div className="ce-journey">
-      <div className="ce-journey-grid">
-        <div className="ce-col ce-reveal ce-reveal-1">
-          <div className="ce-panel p-4">
-            <p className="ce-eyebrow">Patient Profile</p>
-            <h2 className="ce-title-en">Patient Journey</h2>
-            <p className="ce-title-zh">患者全病程画像</p>
-
-            {!presentationMode && (
-              <label className="mt-4 block text-xs" style={{ color: "var(--ce-muted)" }}>
-                Demo patient
-                <select
-                  className="mt-1 w-full rounded-lg border px-2 py-1.5 text-sm"
-                  style={{ borderColor: "var(--ce-border)" }}
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                >
-                  {(patients.length
-                    ? patients.filter((p) =>
-                        (presentationConfig.demoPatientIds as readonly string[]).includes(
-                          p.patient_id,
-                        ),
-                      )
-                    : []
-                  ).map((p) => (
-                    <option key={p.patient_id} value={p.patient_id}>
-                      {p.patient_id} · {p.visits} visits
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt style={{ color: "var(--ce-muted)" }}>Patient ID</dt>
-                <dd className="font-medium">{patientId}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt style={{ color: "var(--ce-muted)" }}>Disease</dt>
-                <dd className="font-medium">HCC · Synthetic</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt style={{ color: "var(--ce-muted)" }}>Visits</dt>
-                <dd className="font-medium">{visits.length}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt style={{ color: "var(--ce-muted)" }}>First / Latest</dt>
-                <dd className="font-medium">
-                  D{Math.round(firstDay)} → D{Math.round(lastDay)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt style={{ color: "var(--ce-muted)" }}>Treatments</dt>
-                <dd className="font-medium text-right">
-                  {uniqueTreatments.length
-                    ? uniqueTreatments.join(", ")
-                    : "none"}
-                </dd>
-              </div>
-            </dl>
-
-            <p className="mt-4 text-[11px]" style={{ color: "var(--ce-faint)" }}>
-              Fields shown above exist in the synthetic trajectory payload.
-              Age / sex / staging are not invented when absent from model input.
-            </p>
-          </div>
-
-          <div className="ce-panel p-4 ce-scroll flex-1">
-            <p className="ce-eyebrow">Visit Events</p>
-            <p className="text-sm font-medium mb-3">历史访视与治疗</p>
-            <ul className="space-y-2 text-xs">
-              {visits.map((visit) => {
-                const tx = visit.treatments.filter((t) => t && t !== "none")
-                return (
-                  <li
-                    key={visit.index}
-                    className="flex items-start justify-between gap-2 border-b pb-2"
-                    style={{ borderColor: "var(--ce-border)" }}
-                  >
-                    <button
-                      type="button"
-                      className="text-left"
-                      onClick={() => setStartIndex(visit.index)}
-                      style={{
-                        color:
-                          visit.index === startIndex
-                            ? "var(--ce-brand)"
-                            : "inherit",
-                      }}
-                    >
-                      <div className="font-medium">
-                        Visit {visit.index + 1} · Day {Math.round(visit.day)}
-                      </div>
-                      <div style={{ color: "var(--ce-muted)" }}>
-                        {tx.length ? tx.join(", ") : "Observation only"}
-                      </div>
-                    </button>
-                    <span style={{ color: "var(--ce-faint)" }}>
-                      {
-                        FEATURE_KEYS.filter((k) => visit.features[k] != null)
-                          .length
-                      }
-                      /10
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
+      <div className="ce-title-row">
+        <div>
+          <h1>Understanding the Patient.</h1>
+          <p className="zh">从患者全病程数据中重建疾病状态。</p>
         </div>
+        <span className="ce-badge">SYNTHETIC PATIENT · ILLUSTRATIVE DATA</span>
+      </div>
 
-        <div className="ce-col">
-          <div className="ce-reveal ce-reveal-2 flex-1 min-h-0">
-            <DigitalHuman
-              day={currentVisit ? Math.round(currentVisit.day) : null}
-              observed={observed}
-              total={FEATURE_KEYS.length}
-            />
-          </div>
-          <div className="ce-panel p-4 ce-reveal ce-reveal-2">
-            <p className="ce-eyebrow">Current State</p>
-            <p className="text-sm font-medium">当前观测时间 · 预测起点</p>
-            <div className="mt-2 flex gap-6 text-sm">
-              <div>
-                <div style={{ color: "var(--ce-muted)" }}>Anchor visit</div>
-                <div className="text-lg font-semibold">V{startIndex + 1}</div>
-              </div>
-              <div>
-                <div style={{ color: "var(--ce-muted)" }}>Course day</div>
-                <div className="text-lg font-semibold">
-                  {currentVisit ? Math.round(currentVisit.day) : "—"}
-                </div>
-              </div>
-              <div>
-                <div style={{ color: "var(--ce-muted)" }}>Completeness</div>
-                <div className="text-lg font-semibold">
-                  {observed}/{FEATURE_KEYS.length}
-                </div>
-              </div>
+      <div className="ce-grid">
+        <section className="ce-panel">
+          <header className="ce-panel-head">
+            <div>
+              <h2>Patient Context</h2>
+              <p className="sub mono">{patientId}</p>
+            </div>
+            <span className="ce-accent">HCC</span>
+          </header>
+
+          {!presentationMode && (
+            <label className="ce-label-sm">
+              Demo patient
+              <select
+                className="ce-select"
+                value={patientId}
+                onChange={(e) => setPatientId(e.target.value)}
+              >
+                {curated.map((p) => (
+                  <option key={p.patient_id} value={p.patient_id}>
+                    {p.patient_id} · {p.visits} visits
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <div className="ce-context-grid">
+            <div className="cell">
+              <span className="k">Diagnosis</span>
+              <span className="v">Hepatocellular Carcinoma</span>
+            </div>
+            <div className="cell">
+              <span className="k">Cohort</span>
+              <span className="v">Synthetic MSP</span>
+            </div>
+            <div className="cell">
+              <span className="k">Observations</span>
+              <span className="v ce-mono-md">
+                {visits.length} Visits · {months} mo
+              </span>
+            </div>
+            <div className="cell">
+              <span className="k">Treatments</span>
+              <span className="v ce-mono-md">
+                {treatments.length
+                  ? `${treatments.length} Recorded · ${treatments.join(", ").toUpperCase()}`
+                  : "0 Recorded Events"}
+              </span>
             </div>
           </div>
-        </div>
 
-        <div className="ce-col min-h-0">
-          <div className="ce-reveal ce-reveal-4 flex-1 min-h-0">
-            <ClinicalMetricGrid
-              visits={visits}
-              startIndex={startIndex}
-              active={feature}
-              onSelect={setFeature}
-            />
+          <div className="ce-vtimeline">
+            <div className="ce-vtimeline-head">
+              <span className="ce-label-sm" style={{ color: "var(--ce-on)" }}>
+                Longitudinal History
+              </span>
+              <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
+                D{Math.round(firstDay)} → D{Math.round(lastDay)}
+              </span>
+            </div>
+            <div className="ce-vtimeline-track">
+              {historyNodes.map((visit) => {
+                const tx = visit.treatments.filter((t) => t && t !== "none")
+                const active = visit.index === startIndex
+                const tag = active
+                  ? "CURRENT t₀"
+                  : tx.length
+                    ? `TX-${String(visit.index + 1).padStart(2, "0")}`
+                    : `OBS-${String(visit.index + 1).padStart(2, "0")}`
+                const desc = active
+                  ? "Current encoded digital twin state"
+                  : tx.length
+                    ? `Treatment event · ${tx.join(", ").toUpperCase()}`
+                    : "Clinical observation visit"
+                return (
+                  <button
+                    key={visit.index}
+                    type="button"
+                    className="ce-vnode"
+                    data-active={active}
+                    data-tx={tx.length > 0 && !active}
+                    onClick={() => setStartIndex(visit.index)}
+                  >
+                    <span className="dot" />
+                    <div className="row">
+                      <span className="day">Day {Math.round(visit.day)}</span>
+                      <span className="tag">{tag}</span>
+                    </div>
+                    <p className="desc">{desc}</p>
+                  </button>
+                )
+              })}
+            </div>
           </div>
-          <div className="ce-panel p-4 ce-reveal ce-reveal-5">
-            <p className="ce-eyebrow">Latent Encoding</p>
-            <p className="text-sm font-medium mb-3">128-D Patient State</p>
-            <LatentStateMatrix values={latent} loading={loading && !latent} />
-          </div>
-        </div>
-      </div>
 
-      <div className="ce-reveal ce-reveal-3">
-        <ClinicalTimeline
+          <div className="ce-completeness">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+              }}
+            >
+              <span className="ce-label-sm">Data Completeness</span>
+              <span className="ce-mono-md">{completeness}%</span>
+            </div>
+            <div className="bar">
+              <div className="fill" style={{ width: `${completeness}%` }} />
+            </div>
+            <div className="meta">
+              <span>Lab {labPct}%</span>
+              <span>Imaging {imgPct}%</span>
+              <span>
+                Feat {observedNow}/{FEATURE_KEYS.length}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <DigitalHuman
+          day={currentVisit ? Math.round(currentVisit.day) : null}
+        />
+
+        <ClinicalMetricGrid
           visits={visits}
           startIndex={startIndex}
-          onSelect={setStartIndex}
+          active={feature}
+          onSelect={setFeature}
+          latent={latent}
+          latentLoading={loading && !latent}
+          stamp={stamp}
         />
       </div>
+
+      <ClinicalTimeline
+        visits={visits}
+        startIndex={startIndex}
+        onSelect={setStartIndex}
+      />
     </div>
   )
 }

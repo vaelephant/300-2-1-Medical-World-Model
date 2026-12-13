@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 — Digital Twin Update | TSD · MWM 1.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-red': '#D92D35',
+        'on-medical-red': '#FFFFFF',
+        'medical-red-tint': '#FFEDEB',
+        'medical-red-deep': '#930016',
+        'historical-zinc': '#A1A1AA',
+        'scenario-slate': '#64748B',
+        'on-scenario-slate': '#FFFFFF',
+        'scenario-teal': '#527D83',
+        'on-scenario-teal': '#FFFFFF',
+        'light-primary': '#D92D35',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F5F5F7',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-subtle': '#FAFAFA',
+        'light-on-surface': '#171717',
+        'light-on-surface-variant': '#707070',
+        'light-outline': '#A3A3A3',
+        'light-outline-variant': '#E5E5E5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'cjk': ['"Noto Sans SC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'cjk-subtitle': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'cjk-label': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'trajectory-transition': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'trajectory-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'trajectory-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="app-shell" class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Global Header (48px) -->
+    <header class="h-12 bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-sm bg-medical-red inline-block"></span>
+          <span class="font-title text-title-sm text-light-on-surface tracking-tight">TSD · MWM 1.0</span>
+        </div>
+        <span class="text-light-outline-variant">|</span>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface">Medical World Model</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">医疗世界模型</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-sm py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">DR.SeeK</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-medical-red inline-block"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">PT-HCC-0419</span>
+          <span class="text-light-outline-variant">·</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Male · 58y · HCC</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.0.4-ODE</span>
+
+        
+        <a href="/" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none">
+          Studio
+        </a>
+
+        <button id="btn-presentation" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePresentationMode()" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[15px] text-medical-red" aria-hidden="true">smart_display</span>
+          <span data-design-text-token="label-sm">Presentation Mode</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" onclick="toggleFullscreen()" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontal Navigation (44px) -->
+    <nav aria-label="Primary application stages" class="bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="../01-patient-journey/PatientJourney.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">01</span>
+          <span class="font-label text-label-md">Patient Journey</span>
+          <span class="font-cjk text-cjk-label">患者全病程</span>
+        </a>
+        <a href="../02-disease-evolution/DiseaseEvolution.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">02</span>
+          <span class="font-label text-label-md">Disease Evolution</span>
+          <span class="font-cjk text-cjk-label">疾病演化建模</span>
+        </a>
+        <a href="../03-future-prediction/FuturePrediction.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">03</span>
+          <span class="font-label text-label-md">Future Prediction</span>
+          <span class="font-cjk text-cjk-label">未来病情预测</span>
+        </a>
+        <a href="../04-treatment-simulation/TreatmentSimulation.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">04</span>
+          <span class="font-label text-label-md">Treatment Simulation</span>
+          <span class="font-cjk text-cjk-label">治疗情景推演</span>
+        </a>
+        <a href="../05-digital-twin-update/DigitalTwinUpdate.html" aria-current="page" class="py-gutter-md border-b-2 border-medical-red text-light-on-surface flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-medical-red tabular-nums">05</span>
+          <span class="font-label text-label-md">Digital Twin Update</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">数字孪生更新</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-sm text-medical-red tabular-nums" id="nav-origin-label">Updated Origin t₁: 2025-12-14</span>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col gap-gutter-lg p-gutter-xl">
+
+      <!-- Bilingual Title + Action Button -->
+      <div class="flex items-end justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+            A Digital Twin That Evolves With the Patient.
+          </h1>
+          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle">
+            随患者真实观测持续更新的数字孪生。
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">State assimilation only · Model weights frozen</span>
+          <button id="btn-reveal-obs" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="revealNextObservation()" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-medical-red text-on-medical-red rounded border border-medical-red font-label text-label-md hover:bg-medical-red-deep transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">update</span>
+            <span data-design-text-token="label-md" id="reveal-btn-text">Reveal Next Observation · 加载下一次随访观测</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Observation & Prediction Feedback Chart + Feedback Loop -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Main Update Trajectory Chart (8 cols) -->
+        <section class="col-span-8 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between">
+          <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-sm text-light-on-surface">Longitudinal State Assimilation &amp; Re-Forecast (AFP · ng/mL)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Comparing prior prediction from t₀ against newly revealed follow-up observation at t₁</p>
+            </div>
+            <div class="flex items-center gap-gutter-lg font-label text-label-sm text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-historical-zinc inline-block"></span>Historical</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 border-t-2 border-dashed border-historical-zinc inline-block"></span>Original Prediction</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-medical-red inline-block"></span>Updated Prediction</span>
+            </div>
+          </header>
+
+          <svg viewBox="0 0 980 310" class="w-full h-[310px]" aria-label="Digital twin observation update chart">
+            <rect x="610" y="18" width="340" height="248" fill="#FAFAFA"></rect>
+            <g stroke="#E5E5E5" stroke-width="1">
+              <line x1="60" y1="36" x2="950" y2="36"></line>
+              <line x1="60" y1="93" x2="950" y2="93"></line>
+              <line x1="60" y1="150" x2="950" y2="150"></line>
+              <line x1="60" y1="207" x2="950" y2="207"></line>
+              <line x1="60" y1="264" x2="950" y2="264"></line>
+            </g>
+            <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="end">
+              <text x="52" y="40">350</text>
+              <text x="52" y="97">260</text>
+              <text x="52" y="154">175</text>
+              <text x="52" y="211">90</text>
+              <text x="52" y="268">0</text>
+            </g>
+
+            <!-- Updated Predictive Band -->
+            <polygon id="updated-band" points="610,162 723,144 836,126 950,108 950,192 836,192 723,184 610,162" fill="#D92D35" fill-opacity="0.12"></polygon>
+
+            <!-- Original Historical Line -->
+            <polyline points="80,232 190,224 300,236 410,198 510,148" fill="none" stroke="#A1A1AA" stroke-width="2.2"></polyline>
+            <g fill="#FFFFFF" stroke="#A1A1AA" stroke-width="2">
+              <circle cx="80" cy="232" r="3.5"></circle><circle cx="190" cy="224" r="3.5"></circle><circle cx="300" cy="236" r="3.5"></circle><circle cx="410" cy="198" r="3.5"></circle><circle cx="510" cy="148" r="3.5"></circle>
+            </g>
+
+            <!-- Original Prediction Dashed Line from t0 (510, 148) -->
+            <polyline points="510,148 610,138 723,128 836,118 950,108" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="5 4"></polyline>
+            <text x="945" y="98" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior Pred (t₀)</text>
+
+            <!-- Prior Origin Marker t0 -->
+            <line x1="510" y1="18" x2="510" y2="264" stroke="#A3A3A3" stroke-width="1" stroke-dasharray="3 3"></line>
+            <text x="504" y="30" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior t₀</text>
+
+            <!-- Newly Updated Prediction Origin Marker t1 -->
+            <line id="origin-t1-line" x1="610" y1="18" x2="610" y2="264" stroke="#D92D35" stroke-width="1.5" stroke-dasharray="4 3"></line>
+            <text id="origin-t1-text" x="618" y="30" fill="#D92D35" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">UPDATED ORIGIN t₁ · 2025-12-14</text>
+
+            <!-- Newly Revealed Observation Marker at t1 -->
+            <line x1="610" y1="138" x2="610" y2="162" stroke="#171717" stroke-width="1.2"></line>
+            <circle id="new-obs-dot" cx="610" cy="162" r="6" fill="#171717" stroke="#FFFFFF" stroke-width="1.5"></circle>
+            <text id="new-obs-label" x="602" y="180" text-anchor="end" fill="#171717" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">New Obs: 171.4</text>
+
+            <!-- Updated Future Prediction Line (#D92D35) -->
+            <polyline id="updated-pred-line" points="610,162 723,164 836,159 950,150" fill="none" stroke="#D92D35" stroke-width="2.6"></polyline>
+            <g fill="#FFFFFF" stroke="#D92D35" stroke-width="2">
+              <circle cx="723" cy="164" r="3.5"></circle><circle cx="836" cy="159" r="3.5"></circle><circle cx="950" cy="150" r="4" fill="#D92D35"></circle>
+            </g>
+
+            <!-- X-Axis -->
+            <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="middle">
+              <text x="80" y="286">2024-03</text>
+              <text x="300" y="286">2025-02</text>
+              <text x="510" y="286">t₀ (11-14)</text>
+              <text x="610" y="286" fill="#D92D35" font-weight="600">t₁ (12-14)</text>
+              <text x="723" y="286">+30d</text>
+              <text x="836" y="286">+60d</text>
+              <text x="950" y="286">+90d</text>
+            </g>
+          </svg>
+        </section>
+
+        <!-- Right: Feedback Loop & Observed-vs-Predicted Residuals (4 cols) -->
+        <section class="col-span-4 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <header class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 class="font-title text-title-sm text-light-on-surface">Continuous Assimilation Loop</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Real-time state correction without weight retraining</p>
+          </header>
+
+          <!-- Compact Feedback Loop Visualization -->
+          <div class="grid grid-cols-4 gap-gutter-xs items-center text-center bg-light-surface p-gutter-md rounded border border-light-outline-variant">
+            <div class="p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface block">Observe</span>
+              <span class="font-cjk text-cjk-label text-light-on-surface-variant">观测</span>
+            </div>
+            <div class="p-gutter-xs rounded bg-medical-red-tint border border-medical-red">
+              <span class="font-label text-label-sm text-medical-red-deep block">Update</span>
+              <span class="font-cjk text-cjk-label text-medical-red-deep">更新</span>
+            </div>
+            <div class="p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface block">Predict</span>
+              <span class="font-cjk text-cjk-label text-light-on-surface-variant">预测</span>
+            </div>
+            <div class="p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface block">Follow-up</span>
+              <span class="font-cjk text-cjk-label text-light-on-surface-variant">随访</span>
+            </div>
+          </div>
+
+          <!-- Observed vs Predicted Differences at Matched Timestamp t1 -->
+          <div class="flex flex-col gap-gutter-xs flex-1">
+            <span class="font-label text-label-sm text-light-on-surface">Observed vs. Prior Predicted (Matched t₁: 2025-12-14)</span>
+            <div class="border border-light-outline-variant rounded divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <div class="grid grid-cols-4 px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface-variant font-label text-label-sm">
+                <span>Feature</span><span>Prior</span><span>Observed</span><span>Delta</span>
+              </div>
+              <div class="grid grid-cols-4 px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface">AFP</span><span>198.4</span><span id="obs-afp" class="text-light-on-surface font-medium">171.4</span><span id="delta-afp" class="text-medical-red">-27.0</span>
+              </div>
+              <div class="grid grid-cols-4 px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface">PIVKA-II</span><span>448.0</span><span id="obs-pivka" class="text-light-on-surface font-medium">396.2</span><span id="delta-pivka" class="text-medical-red">-51.8</span>
+              </div>
+              <div class="grid grid-cols-4 px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface">Albumin</span><span>38.1</span><span id="obs-alb" class="text-light-on-surface font-medium">38.7</span><span id="delta-alb" class="text-light-on-surface">+0.6</span>
+              </div>
+              <div class="grid grid-cols-4 px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface">T-Bil</span><span>20.1</span><span id="obs-bili" class="text-light-on-surface font-medium">18.9</span><span id="delta-bili" class="text-light-on-surface">-1.2</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm tabular-nums">
+            <span class="text-light-on-surface-variant">State Transition ‖z(t₁) − z(t₀)‖₂</span>
+            <span class="text-medical-red font-medium" id="state-shift-norm">0.84 units</span>
+          </footer>
+        </section>
+
+      </div>
+
+      <!-- Side-by-Side Latent State Comparison: Before Update vs After Update -->
+      <section class="grid grid-cols-2 gap-gutter-lg">
+        <article class="bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-gutter-sm">
+              <h3 class="font-title text-title-sm text-light-on-surface">Before Update</h3>
+              <span class="font-cjk text-cjk-label text-light-on-surface-variant">更新前 · z(t₀)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2025-11-14 · ‖z‖₂ = 11.48</span>
+          </header>
+          <div id="matrix-before" class="grid gap-1 p-gutter-sm bg-light-surface border border-light-outline-variant rounded" style="grid-template-columns: repeat(16, minmax(0, 1fr));"></div>
+        </article>
+
+        <article class="bg-light-surface-container border border-medical-red rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+          <header class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-gutter-sm">
+              <h3 class="font-title text-title-sm text-medical-red-deep">After Update</h3>
+              <span class="font-cjk text-cjk-label text-medical-red-deep">更新后 · z(t₁)</span>
+            </div>
+            <span class="font-mono text-mono-sm text-medical-red-deep tabular-nums" id="matrix-after-meta">2025-12-14 · ‖z‖₂ = 11.12</span>
+          </header>
+          <div id="matrix-after" class="grid gap-1 p-gutter-sm bg-light-surface border border-light-outline-variant rounded" style="grid-template-columns: repeat(16, minmax(0, 1fr));"></div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Minimal Bottom Status Bar (32px) -->
+    <footer class="h-8 bg-light-surface-container border-t border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface inline-block"></span>
+          Model Connected · MWM-1.0
+        </span>
+        <span id="status-obs-time">Observation Time: 2025-12-14 (t₁)</span>
+        <span>Simulation Horizon: +90d (2026-03-14)</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg">
+        <span>Synthetic Patient</span>
+        <span>Research Use Only</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Minimal Floating Presentation Controller -->
+  <div id="presentation-controller" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-lg py-gutter-sm flex items-center gap-gutter-lg shadow-sm">
+    <div class="flex items-center gap-gutter-xs">
+      <button type="button" onclick="prevScene()" aria-label="Previous scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_previous</span>
+      </button>
+      <button type="button" id="pres-play-btn" onclick="togglePresPlay()" aria-label="Play or pause" class="w-7 h-7 inline-flex items-center justify-center rounded bg-medical-red text-on-medical-red">
+        <span class="material-symbols-outlined text-[16px]">pause</span>
+      </button>
+      <button type="button" onclick="nextScene()" aria-label="Next scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_next</span>
+      </button>
+      <button type="button" onclick="restartPres()" aria-label="Restart" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">replay</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
+      <span class="text-medical-red font-medium">05 / 05</span>
+      <span class="text-light-on-surface">Digital Twin Update (10s)</span>
+      <div class="w-40 h-1.5 bg-light-surface rounded-full overflow-hidden border border-light-outline-variant">
+        <div class="h-full bg-medical-red w-full"></div>
+      </div>
+      <span class="text-light-on-surface-variant">01:20 / 01:20</span>
+    </div>
+    <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+      <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+    </button>
+    <button type="button" onclick="togglePresentationMode()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-gutter-sm">Exit</button>
+  </div>
+
+  <script>
+    function fillMatrix(elId, phaseShift) {
+      const container = document.getElementById(elId);
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 128; i++) {
+        const val = Math.sin(i * 0.41 + phaseShift) * Math.cos(i * 0.17 - phaseShift * 0.4);
+        const cell = document.createElement('div');
+        cell.className = 'h-3 rounded-[2px] border border-light-outline-variant';
+        if (val > 0.45) {
+          cell.style.backgroundColor = '#D92D35';
+          cell.style.opacity = (0.55 + (val - 0.45) * 0.8).toFixed(2);
+        } else if (val > 0.0) {
+          cell.style.backgroundColor = '#A1A1AA';
+          cell.style.opacity = (0.35 + val * 0.9).toFixed(2);
+        } else {
+          cell.style.backgroundColor = '#F5F5F7';
+        }
+        container.appendChild(cell);
+      }
+    }
+
+    fillMatrix('matrix-before', 1.2);
+    fillMatrix('matrix-after', 1.65);
+
+    let obsStep = 1;
+    function revealNextObservation() {
+      obsStep = obsStep === 1 ? 2 : 1;
+      if (obsStep === 2) {
+        fillMatrix('matrix-after', 2.05);
+        document.getElementById('matrix-after-meta').textContent = '2026-01-13 · ‖z‖₂ = 10.89';
+        document.getElementById('nav-origin-label').textContent = 'Updated Origin t₂: 2026-01-13';
+        document.getElementById('status-obs-time').textContent = 'Observation Time: 2026-01-13 (t₂)';
+        document.getElementById('obs-afp').textContent = '164.8';
+        document.getElementById('delta-afp').textContent = '-33.6';
+        document.getElementById('state-shift-norm').textContent = '0.96 units';
+        document.getElementById('updated-pred-line').setAttribute('points', '610,162 723,172 836,174 950,170');
+      } else {
+        fillMatrix('matrix-after', 1.65);
+        document.getElementById('matrix-after-meta').textContent = '2025-12-14 · ‖z‖₂ = 11.12';
+        document.getElementById('nav-origin-label').textContent = 'Updated Origin t₁: 2025-12-14';
+        document.getElementById('status-obs-time').textContent = 'Observation Time: 2025-12-14 (t₁)';
+        document.getElementById('obs-afp').textContent = '171.4';
+        document.getElementById('delta-afp').textContent = '-27.0';
+        document.getElementById('state-shift-norm').textContent = '0.84 units';
+        document.getElementById('updated-pred-line').setAttribute('points', '610,162 723,164 836,159 950,150');
+      }
+    }
+
+    let presActive = false;
+    function togglePresentationMode() {
+      presActive = !presActive;
+      document.getElementById('presentation-controller').hidden = !presActive;
+    }
+    function togglePresPlay() {
+      const icon = document.querySelector('#pres-play-btn span');
+      icon.textContent = icon.textContent === 'pause' ? 'play_arrow' : 'pause';
+    }
+    function nextScene() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
+    function prevScene() { window.location.href = '../04-treatment-simulation/TreatmentSimulation.html'; }
+    function restartPres() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+      else { document.exitFullscreen().catch(() => {}); }
+    }
+  </script>
+
+
+</body></html>

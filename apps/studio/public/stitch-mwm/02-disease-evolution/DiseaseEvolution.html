@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 — Disease Evolution | TSD · MWM 1.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="900bade20c148dd6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-red': '#D92D35',
+        'on-medical-red': '#FFFFFF',
+        'medical-red-tint': '#FFEDEB',
+        'medical-red-deep': '#930016',
+        'historical-zinc': '#A1A1AA',
+        'scenario-slate': '#64748B',
+        'on-scenario-slate': '#FFFFFF',
+        'scenario-teal': '#527D83',
+        'on-scenario-teal': '#FFFFFF',
+        'light-primary': '#D92D35',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F5F5F7',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-subtle': '#FAFAFA',
+        'light-on-surface': '#171717',
+        'light-on-surface-variant': '#707070',
+        'light-outline': '#A3A3A3',
+        'light-outline-variant': '#E5E5E5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'cjk': ['"Noto Sans SC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'cjk-subtitle': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'cjk-label': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'trajectory-transition': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'trajectory-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'trajectory-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="app-shell" class="min-h-screen flex flex-col bg-light-surface">
+
+    <!-- Global Header (48px) -->
+    <header class="h-12 bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-sm bg-medical-red inline-block"></span>
+          <span class="font-title text-title-sm text-light-on-surface tracking-tight">TSD · MWM 1.0</span>
+        </div>
+        <span class="text-light-outline-variant">|</span>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface">Medical World Model</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">医疗世界模型</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-sm py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">DR.SeeK</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-medical-red inline-block"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">PT-HCC-0419</span>
+          <span class="text-light-outline-variant">·</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Male · 58y · HCC</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.0.4-ODE</span>
+
+        
+        <a href="/" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none">
+          Studio
+        </a>
+
+        <button id="btn-presentation" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePresentationMode()" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[15px] text-medical-red" aria-hidden="true">smart_display</span>
+          <span data-design-text-token="label-sm">Presentation Mode</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" onclick="toggleFullscreen()" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontal Navigation (44px) -->
+    <nav aria-label="Primary application stages" class="bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="../01-patient-journey/PatientJourney.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">01</span>
+          <span class="font-label text-label-md">Patient Journey</span>
+          <span class="font-cjk text-cjk-label">患者全病程</span>
+        </a>
+        <a href="../02-disease-evolution/DiseaseEvolution.html" aria-current="page" class="py-gutter-md border-b-2 border-medical-red text-light-on-surface flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-medical-red tabular-nums">02</span>
+          <span class="font-label text-label-md">Disease Evolution</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">疾病演化建模</span>
+        </a>
+        <a href="../03-future-prediction/FuturePrediction.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">03</span>
+          <span class="font-label text-label-md">Future Prediction</span>
+          <span class="font-cjk text-cjk-label">未来病情预测</span>
+        </a>
+        <a href="../04-treatment-simulation/TreatmentSimulation.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">04</span>
+          <span class="font-label text-label-md">Treatment Simulation</span>
+          <span class="font-cjk text-cjk-label">治疗情景推演</span>
+        </a>
+        <a href="../05-digital-twin-update/DigitalTwinUpdate.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">05</span>
+          <span class="font-label text-label-md">Digital Twin Update</span>
+          <span class="font-cjk text-cjk-label">数字孪生更新</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Origin t₀: 2025-11-14</span>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col gap-gutter-lg p-gutter-xl">
+
+      <!-- Bilingual Page Title Row -->
+      <div class="flex items-end justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+            Understanding Disease Through Dynamics.
+          </h1>
+          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle">
+            理解疾病状态随时间的演化。
+          </p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant font-mono text-mono-sm">
+            SYNTHETIC PATIENT · CONTINUOUS NEURAL ODE
+          </span>
+        </div>
+      </div>
+
+      <!-- Primary Split: ~62% State-Space Visualization | ~38% Scientific Inspector -->
+      <div class="grid grid-cols-12 gap-gutter-lg flex-1 items-stretch">
+
+        <!-- Left Dominant Workspace (8 cols -> ~66%): 2D PCA State-Space Visualization -->
+        <section class="col-span-8 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between">
+          <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-sm text-light-on-surface">Latent State-Space Trajectory (2D PCA Projection)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">
+                PCA coordinates represent mathematical latent-state projections, not disease severity or clinical risk.
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-lg font-label text-label-sm text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-historical-zinc inline-block"></span>Historical States</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-medical-red inline-block"></span>Current State z(t₀)</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-medical-red inline-block"></span>Future Trajectory</span>
+            </div>
+          </header>
+
+          <!-- Large Scientific PCA Plot -->
+          <div class="flex-1 flex items-center justify-center py-gutter-sm">
+            <svg id="pca-chart" viewBox="0 0 960 500" class="w-full h-full max-h-[540px]" aria-label="2D PCA latent state space trajectory">
+              <!-- Scientific Grid -->
+              <g stroke="#E5E5E5" stroke-width="1">
+                <line x1="80" y1="60" x2="880" y2="60"></line>
+                <line x1="80" y1="140" x2="880" y2="140"></line>
+                <line x1="80" y1="220" x2="880" y2="220"></line>
+                <line x1="80" y1="300" x2="880" y2="300"></line>
+                <line x1="80" y1="380" x2="880" y2="380"></line>
+                <line x1="80" y1="440" x2="880" y2="440"></line>
+
+                <line x1="80" y1="40" x2="80" y2="440"></line>
+                <line x1="240" y1="40" x2="240" y2="440"></line>
+                <line x1="400" y1="40" x2="400" y2="440"></line>
+                <line x1="560" y1="40" x2="560" y2="440"></line>
+                <line x1="720" y1="40" x2="720" y2="440"></line>
+                <line x1="880" y1="40" x2="880" y2="440"></line>
+              </g>
+
+              <!-- Origin Axes (0,0) -->
+              <line x1="80" y1="260" x2="880" y2="260" stroke="#A3A3A3" stroke-width="1" stroke-dasharray="4 4"></line>
+              <line x1="480" y1="40" x2="480" y2="440" stroke="#A3A3A3" stroke-width="1" stroke-dasharray="4 4"></line>
+
+              <!-- Axis Labels -->
+              <g fill="#707070" font-family="Source Code Pro, monospace" font-size="11">
+                <text x="880" y="468" text-anchor="end">PC1 (Explained Variance: 38.4%)</text>
+                <text x="68" y="52" text-anchor="end">PC2</text>
+                <text x="68" y="66" text-anchor="end">24.1%</text>
+                <text x="80" y="458" text-anchor="middle">-3.0</text>
+                <text x="240" y="458" text-anchor="middle">-1.5</text>
+                <text x="480" y="458" text-anchor="middle">0.0</text>
+                <text x="720" y="458" text-anchor="middle">+1.5</text>
+                <text x="880" y="458" text-anchor="middle">+3.0</text>
+              </g>
+
+              <!-- Historical Trajectory (#A1A1AA) -->
+              <path d="M 150 365 C 190 340, 220 315, 265 305 C 310 295, 345 318, 395 292 C 445 266, 480 238, 535 224" fill="none" stroke="#A1A1AA" stroke-width="2.2" stroke-linecap="round"></path>
+
+              <!-- Historical State Nodes -->
+              <g fill="#FFFFFF" stroke="#A1A1AA" stroke-width="2">
+                <circle cx="150" cy="365" r="4.5"></circle>
+                <circle cx="210" cy="328" r="4.5"></circle>
+                <circle cx="265" cy="305" r="4.5"></circle>
+                <circle cx="330" cy="307" r="4.5"></circle>
+                <circle cx="395" cy="292" r="4.5"></circle>
+                <circle cx="465" cy="248" r="4.5"></circle>
+              </g>
+              <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10">
+                <text x="150" y="384" text-anchor="middle">t₋₆ (2023-11)</text>
+                <text x="265" y="292" text-anchor="middle">TX-01</text>
+                <text x="395" y="310" text-anchor="middle">t₋₂ (2025-05)</text>
+              </g>
+
+              <!-- Future Predicted Trajectory (#D92D35) -->
+              <path d="M 535 224 C 595 208, 650 184, 710 156 C 765 130, 815 112, 855 96" fill="none" stroke="#D92D35" stroke-width="2.5" stroke-linecap="round"></path>
+
+              <!-- Future Predicted State Nodes -->
+              <g fill="#FFFFFF" stroke="#D92D35" stroke-width="2">
+                <circle cx="602" cy="202" r="4.5"></circle>
+                <circle cx="668" cy="175" r="4.5"></circle>
+                <circle cx="734" cy="145" r="4.5"></circle>
+                <circle cx="798" cy="118" r="4.5"></circle>
+                <circle cx="855" cy="96" r="4.5"></circle>
+              </g>
+              <g fill="#930016" font-family="Source Code Pro, monospace" font-size="10">
+                <text x="602" y="220" text-anchor="middle">+30d</text>
+                <text x="668" y="193" text-anchor="middle">+60d</text>
+                <text x="734" y="163" text-anchor="middle">+90d</text>
+                <text x="798" y="136" text-anchor="middle">+120d</text>
+                <text x="855" y="84" text-anchor="middle">+150d</text>
+              </g>
+
+              <!-- Current State Marker z(t0) -->
+              <circle cx="535" cy="224" r="14" fill="#FFEDEB" stroke="#D92D35" stroke-width="1"></circle>
+              <circle cx="535" cy="224" r="6" fill="#D92D35"></circle>
+              <text x="535" y="202" text-anchor="middle" fill="#D92D35" font-family="Source Code Pro, monospace" font-size="11" font-weight="600">z(t₀) · 2025-11-14</text>
+
+              <!-- Active Scrubber Marker (moves via JS) -->
+              <circle id="active-step-ring" cx="535" cy="224" r="19" fill="none" stroke="#171717" stroke-width="1.2" stroke-dasharray="3 2"></circle>
+            </svg>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+            <span>Coordinate Frame: Linear PCA on ℝ¹²⁸ Cohort Manifold</span>
+            <span>Solver: Adaptive Dormand-Prince (Dopri5) · rtol=1e-4</span>
+          </footer>
+        </section>
+
+        <!-- Right Scientific Inspector (4 cols -> ~34%) -->
+        <section class="col-span-4 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <div>
+              <h2 class="font-title text-title-sm text-light-on-surface">Scientific State Inspector</h2>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" id="insp-step-label">Step: t₀ (2025-11-14)</p>
+            </div>
+            <span class="font-mono text-mono-sm text-medical-red tabular-nums">z ∈ ℝ¹²⁸</span>
+          </header>
+
+          <!-- 128-D Latent State Matrix -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface">128-Dimensional Latent State Matrix</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" id="insp-norm">‖z‖₂ = 11.48</span>
+            </div>
+            <div id="evolution-matrix" class="grid gap-1 p-gutter-sm bg-light-surface border border-light-outline-variant rounded" style="grid-template-columns: repeat(16, minmax(0, 1fr));"></div>
+          </div>
+
+          <!-- Neural ODE Dynamics & Transition Metrics -->
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-md bg-light-surface rounded border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant block">Neural ODE Dynamics</span>
+              <span class="font-mono text-mono-md text-light-on-surface">dz/dt = f_θ(z(t), u(t))</span>
+            </div>
+            <div class="p-gutter-md bg-light-surface rounded border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant block">State Transition ‖Δz‖₂</span>
+              <span class="font-mono text-mono-md text-medical-red-deep tabular-nums" id="insp-delta">1.42 units / 30d</span>
+            </div>
+            <div class="p-gutter-md bg-light-surface rounded border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant block">PCA Explained Variance</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">PC1 38.4% · PC2 24.1%</span>
+            </div>
+            <div class="p-gutter-md bg-light-surface rounded border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant block">Cumulative Variance</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums">62.5% (2D)</span>
+            </div>
+          </div>
+
+          <!-- Current Clinical Observations at Active Step -->
+          <div class="flex flex-col gap-gutter-sm flex-1 justify-end">
+            <span class="font-label text-label-sm text-light-on-surface">Decoded Clinical State at Selected Step</span>
+            <div class="border border-light-outline-variant rounded divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">AFP</span>
+                <span class="text-light-on-surface" id="insp-afp">184.2 ng/mL</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">PIVKA-II</span>
+                <span class="text-light-on-surface" id="insp-pivka">412.0 mAU/mL</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">Albumin</span>
+                <span class="text-light-on-surface" id="insp-alb">38.4 g/L</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">Total Bilirubin</span>
+                <span class="text-light-on-surface" id="insp-bili">19.6 µmol/L</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Playback Controls -->
+      <section class="bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-xl shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <button id="btn-play-ode" type="button" onclick="togglePlayback()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs bg-medical-red text-on-medical-red rounded font-label text-label-sm hover:bg-medical-red-deep transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" id="play-icon" aria-hidden="true">play_arrow</span>
+            <span id="play-label">Play Trajectory</span>
+          </button>
+          <div class="inline-flex items-center border border-light-outline-variant rounded p-1 bg-light-surface font-mono text-mono-sm">
+            <button type="button" onclick="setSpeed(0.5, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface">0.5×</button>
+            <button type="button" onclick="setSpeed(1, this)" class="px-gutter-sm py-1 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant">1×</button>
+            <button type="button" onclick="setSpeed(2, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:text-light-on-surface">2×</button>
+          </div>
+        </div>
+
+        <div class="flex-1 flex items-center gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">t₋₆</span>
+          <input id="ode-scrubber" type="range" min="0" max="11" value="6" oninput="scrubToStep(parseInt(this.value, 10))" aria-label="Trajectory timeline scrubber" class="w-full accent-medical-red cursor-pointer">
+          <span class="font-mono text-mono-sm text-medical-red tabular-nums">+150d</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md font-mono text-mono-sm tabular-nums">
+          <span class="text-light-on-surface-variant">Step:</span>
+          <span class="text-light-on-surface font-medium" id="scrubber-readout">t₀ (2025-11-14) · Current</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Bottom Status Bar (32px) -->
+    <footer class="h-8 bg-light-surface-container border-t border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface inline-block"></span>
+          Model Connected · MWM-1.0
+        </span>
+        <span>Observation Time: 2025-11-14</span>
+        <span>Simulation Horizon: +90d (2026-02-12)</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg">
+        <span>Synthetic Patient</span>
+        <span>Research Use Only</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Minimal Floating Presentation Controller -->
+  <div id="presentation-controller" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-lg py-gutter-sm flex items-center gap-gutter-lg shadow-sm">
+    <div class="flex items-center gap-gutter-xs">
+      <button type="button" onclick="prevScene()" aria-label="Previous scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_previous</span>
+      </button>
+      <button type="button" id="pres-play-btn" onclick="togglePresPlay()" aria-label="Play or pause" class="w-7 h-7 inline-flex items-center justify-center rounded bg-medical-red text-on-medical-red">
+        <span class="material-symbols-outlined text-[16px]">pause</span>
+      </button>
+      <button type="button" onclick="nextScene()" aria-label="Next scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_next</span>
+      </button>
+      <button type="button" onclick="restartPres()" aria-label="Restart" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">replay</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
+      <span class="text-medical-red font-medium">02 / 05</span>
+      <span class="text-light-on-surface">Disease Evolution (15s)</span>
+      <div class="w-40 h-1.5 bg-light-surface rounded-full overflow-hidden border border-light-outline-variant">
+        <div class="h-full bg-medical-red w-[31%]"></div>
+      </div>
+      <span class="text-light-on-surface-variant">00:25 / 01:20</span>
+    </div>
+    <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+      <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+    </button>
+    <button type="button" onclick="togglePresentationMode()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-gutter-sm">Exit</button>
+  </div>
+
+  <script>
+    const steps = [
+      { label: 't₋₆ (2023-11-18) · Historical', x: 150, y: 365, delta: '0.84', afp: '48.1 ng/mL', pivka: '112.0 mAU/mL', alb: '41.2 g/L', bili: '14.8 µmol/L' },
+      { label: 't₋₅ (2024-01-12) · Historical', x: 210, y: 328, delta: '0.96', afp: '62.4 ng/mL', pivka: '140.5 mAU/mL', alb: '40.8 g/L', bili: '15.2 µmol/L' },
+      { label: 't₋₄ (2024-03-06) · TX-01', x: 265, y: 305, delta: '1.88', afp: '32.0 ng/mL', pivka: '88.0 mAU/mL', alb: '39.5 g/L', bili: '18.1 µmol/L' },
+      { label: 't₋₃ (2024-09-14) · Historical', x: 330, y: 307, delta: '0.72', afp: '41.5 ng/mL', pivka: '96.2 mAU/mL', alb: '40.1 g/L', bili: '16.4 µmol/L' },
+      { label: 't₋₂ (2025-05-19) · Historical', x: 395, y: 292, delta: '1.05', afp: '94.8 ng/mL', pivka: '215.0 mAU/mL', alb: '39.4 g/L', bili: '17.2 µmol/L' },
+      { label: 't₋₁ (2025-08-21) · Historical', x: 465, y: 248, delta: '1.29', afp: '138.6 ng/mL', pivka: '310.4 mAU/mL', alb: '38.9 g/L', bili: '18.5 µmol/L' },
+      { label: 't₀ (2025-11-14) · Current', x: 535, y: 224, delta: '1.42', afp: '184.2 ng/mL', pivka: '412.0 mAU/mL', alb: '38.4 g/L', bili: '19.6 µmol/L' },
+      { label: '+30d (2025-12-14) · Predicted', x: 602, y: 202, delta: '1.48', afp: '198.4 ng/mL', pivka: '448.0 mAU/mL', alb: '38.1 g/L', bili: '20.1 µmol/L' },
+      { label: '+60d (2026-01-13) · Predicted', x: 668, y: 175, delta: '1.53', afp: '210.1 ng/mL', pivka: '482.5 mAU/mL', alb: '37.8 g/L', bili: '20.8 µmol/L' },
+      { label: '+90d (2026-02-12) · Predicted', x: 734, y: 145, delta: '1.59', afp: '218.6 ng/mL', pivka: '519.0 mAU/mL', alb: '37.5 g/L', bili: '21.4 µmol/L' },
+      { label: '+120d (2026-03-14) · Predicted', x: 798, y: 118, delta: '1.62', afp: '231.0 ng/mL', pivka: '554.2 mAU/mL', alb: '37.1 g/L', bili: '22.0 µmol/L' },
+      { label: '+150d (2026-04-13) · Predicted', x: 855, y: 96, delta: '1.66', afp: '242.5 ng/mL', pivka: '589.0 mAU/mL', alb: '36.8 g/L', bili: '22.7 µmol/L' }
+    ];
+
+    function renderMatrixForStep(stepIdx) {
+      const container = document.getElementById('evolution-matrix');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < 128; i++) {
+        const val = Math.sin(i * 0.41 + stepIdx * 0.25) * Math.cos(i * 0.17 - stepIdx * 0.1);
+        const cell = document.createElement('div');
+        cell.className = 'h-3 rounded-[2px] border border-light-outline-variant';
+        if (val > 0.45) {
+          cell.style.backgroundColor = '#D92D35';
+          cell.style.opacity = (0.55 + (val - 0.45) * 0.8).toFixed(2);
+        } else if (val > 0.0) {
+          cell.style.backgroundColor = '#A1A1AA';
+          cell.style.opacity = (0.35 + val * 0.9).toFixed(2);
+        } else {
+          cell.style.backgroundColor = '#F5F5F7';
+        }
+        container.appendChild(cell);
+      }
+    }
+
+    function scrubToStep(idx) {
+      const s = steps[idx];
+      if (!s) return;
+      const ring = document.getElementById('active-step-ring');
+      ring.setAttribute('cx', s.x);
+      ring.setAttribute('cy', s.y);
+      document.getElementById('insp-step-label').textContent = `Step: ${s.label}`;
+      document.getElementById('scrubber-readout').textContent = s.label;
+      document.getElementById('insp-delta').textContent = `${s.delta} units / 30d`;
+      document.getElementById('insp-afp').textContent = s.afp;
+      document.getElementById('insp-pivka').textContent = s.pivka;
+      document.getElementById('insp-alb').textContent = s.alb;
+      document.getElementById('insp-bili').textContent = s.bili;
+      renderMatrixForStep(idx);
+    }
+
+    let playTimer = null;
+    let speed = 1;
+    function togglePlayback() {
+      const icon = document.getElementById('play-icon');
+      const label = document.getElementById('play-label');
+      const scrubber = document.getElementById('ode-scrubber');
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        icon.textContent = 'play_arrow';
+        label.textContent = 'Play Trajectory';
+      } else {
+        icon.textContent = 'pause';
+        label.textContent = 'Pause';
+        playTimer = setInterval(() => {
+          let next = (parseInt(scrubber.value, 10) + 1) % steps.length;
+          scrubber.value = next;
+          scrubToStep(next);
+        }, 900 / speed);
+      }
+    }
+    function setSpeed(s, btn) {
+      speed = s;
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.classList.remove('bg-light-surface-container', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+        b.classList.add('text-light-on-surface-variant');
+      });
+      btn.classList.add('bg-light-surface-container', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+      btn.classList.remove('text-light-on-surface-variant');
+    }
+
+    renderMatrixForStep(6);
+
+    let presActive = false;
+    function togglePresentationMode() {
+      presActive = !presActive;
+      document.getElementById('presentation-controller').hidden = !presActive;
+    }
+    function togglePresPlay() {
+      const icon = document.querySelector('#pres-play-btn span');
+      icon.textContent = icon.textContent === 'pause' ? 'play_arrow' : 'pause';
+    }
+    function nextScene() { window.location.href = '../03-future-prediction/FuturePrediction.html'; }
+    function prevScene() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
+    function restartPres() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+      else { document.exitFullscreen().catch(() => {}); }
+    }
+  </script>
+
+
+</body></html>

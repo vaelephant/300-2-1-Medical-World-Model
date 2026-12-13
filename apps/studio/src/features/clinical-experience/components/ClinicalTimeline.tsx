@@ -1,14 +1,9 @@
 import type { Visit } from "../types"
-import { FEATURE_KEYS } from "../types"
 
 type Props = {
   visits: Visit[]
   startIndex: number
   onSelect: (index: number) => void
-}
-
-function observedCount(visit: Visit) {
-  return FEATURE_KEYS.filter((k) => visit.features[k] != null).length
 }
 
 export default function ClinicalTimeline({
@@ -17,58 +12,50 @@ export default function ClinicalTimeline({
   onSelect,
 }: Props) {
   return (
-    <div className="ce-panel">
-      <div className="flex items-center justify-between px-4 pt-3">
-        <div>
-          <p className="ce-eyebrow">Course Timeline</p>
-          <p className="text-sm font-medium">全病程时间轴</p>
+    <section className="ce-htimeline">
+      <div className="ce-htimeline-head">
+        <div className="title">
+          <h3>Longitudinal Patient Timeline</h3>
+          <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
+            Historical Observations · Treatment Events · Current State t₀
+          </span>
         </div>
-        <span className="text-[11px]" style={{ color: "var(--ce-faint)" }}>
-          History · Current · Future
-        </span>
+        <div className="ce-legend">
+          <span>
+            <i className="o" /> Observation
+          </span>
+          <span>
+            <i className="t" /> Treatment
+          </span>
+          <span>
+            <i className="c" /> Current State t₀
+          </span>
+        </div>
       </div>
-      <div className="ce-timeline">
+
+      <div className="ce-track">
         {visits.map((visit) => {
-          const active = visit.index === startIndex
-          const future = visit.index > startIndex
-          const observed = observedCount(visit)
-          const missing = FEATURE_KEYS.length - observed
-          const treatments = visit.treatments.filter((t) => t && t !== "none")
+          const tx = visit.treatments.some((t) => t && t !== "none")
           return (
             <button
               key={visit.index}
               type="button"
-              className="ce-visit-chip"
-              data-active={active}
-              data-future={future}
+              className="ce-hnode"
+              data-active={visit.index === startIndex}
+              data-tx={tx}
               onClick={() => onSelect(visit.index)}
+              title={`V${visit.index + 1} · Day ${Math.round(visit.day)}`}
             >
-              <div className="text-[10px]" style={{ color: "var(--ce-faint)" }}>
-                V{visit.index + 1} · Day {Math.round(visit.day)}
+              <div className="dot" />
+              <div className="lab">
+                {visit.index === startIndex
+                  ? `t₀ · D${Math.round(visit.day)}`
+                  : `D${Math.round(visit.day)}`}
               </div>
-              <div className="mt-1 text-xs font-medium">
-                {observed}/{FEATURE_KEYS.length} observed
-              </div>
-              <div
-                className="mt-1 text-[10px] truncate"
-                style={{ color: "var(--ce-muted)" }}
-              >
-                {treatments.length
-                  ? treatments.join(", ")
-                  : "No treatment event"}
-              </div>
-              {missing > 0 && (
-                <div
-                  className="mt-1 text-[10px]"
-                  style={{ color: "var(--ce-history)" }}
-                >
-                  Missing {missing}
-                </div>
-              )}
             </button>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

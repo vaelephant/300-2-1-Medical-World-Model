@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03 — Future Prediction | TSD · MWM 1.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="900bade20c148dd6===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'medical-red': '#D92D35',
+        'on-medical-red': '#FFFFFF',
+        'medical-red-tint': '#FFEDEB',
+        'medical-red-deep': '#930016',
+        'historical-zinc': '#A1A1AA',
+        'scenario-slate': '#64748B',
+        'on-scenario-slate': '#FFFFFF',
+        'scenario-teal': '#527D83',
+        'on-scenario-teal': '#FFFFFF',
+        'light-primary': '#D92D35',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F5F5F7',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-subtle': '#FAFAFA',
+        'light-on-surface': '#171717',
+        'light-on-surface-variant': '#707070',
+        'light-outline': '#A3A3A3',
+        'light-outline-variant': '#E5E5E5',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'cjk': ['"Noto Sans SC"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'cjk-subtitle': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'cjk-label': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'trajectory-transition': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'trajectory-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'trajectory-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Sans+SC:wght@400;500&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div id="app-shell" class="min-h-screen flex flex-col bg-light-surface">
+
+    <!-- Global Header (48px) -->
+    <header class="h-12 bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-sm bg-medical-red inline-block"></span>
+          <span class="font-title text-title-sm text-light-on-surface tracking-tight">TSD · MWM 1.0</span>
+        </div>
+        <span class="text-light-outline-variant">|</span>
+        <div class="flex items-baseline gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface">Medical World Model</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">医疗世界模型</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant px-gutter-sm py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">DR.SeeK</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs bg-light-surface rounded-sm border border-light-outline-variant">
+          <span class="w-1.5 h-1.5 rounded-full bg-medical-red inline-block"></span>
+          <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">PT-HCC-0419</span>
+          <span class="text-light-outline-variant">·</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Male · 58y · HCC</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.0.4-ODE</span>
+
+        
+        <a href="/" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none">
+          Studio
+        </a>
+
+        <button id="btn-presentation" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePresentationMode()" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[15px] text-medical-red" aria-hidden="true">smart_display</span>
+          <span data-design-text-token="label-sm">Presentation Mode</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" onclick="toggleFullscreen()" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontal Navigation (44px) -->
+    <nav aria-label="Primary application stages" class="bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="../01-patient-journey/PatientJourney.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">01</span>
+          <span class="font-label text-label-md">Patient Journey</span>
+          <span class="font-cjk text-cjk-label">患者全病程</span>
+        </a>
+        <a href="../02-disease-evolution/DiseaseEvolution.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">02</span>
+          <span class="font-label text-label-md">Disease Evolution</span>
+          <span class="font-cjk text-cjk-label">疾病演化建模</span>
+        </a>
+        <a href="../03-future-prediction/FuturePrediction.html" aria-current="page" class="py-gutter-md border-b-2 border-medical-red text-light-on-surface flex items-baseline gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-medical-red tabular-nums">03</span>
+          <span class="font-label text-label-md">Future Prediction</span>
+          <span class="font-cjk text-cjk-label text-light-on-surface-variant">未来病情预测</span>
+        </a>
+        <a href="../04-treatment-simulation/TreatmentSimulation.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">04</span>
+          <span class="font-label text-label-md">Treatment Simulation</span>
+          <span class="font-cjk text-cjk-label">治疗情景推演</span>
+        </a>
+        <a href="../05-digital-twin-update/DigitalTwinUpdate.html" class="py-gutter-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface flex items-baseline gap-gutter-sm transition-colors duration-state-change">
+          <span class="font-mono text-mono-sm tabular-nums">05</span>
+          <span class="font-label text-label-md">Digital Twin Update</span>
+          <span class="font-cjk text-cjk-label">数字孪生更新</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Origin t₀: 2025-11-14</span>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col gap-gutter-md p-gutter-xl">
+
+      <!-- Bilingual Page Title & Prediction Controls -->
+      <div class="flex items-end justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+            Seeing the Possible Future.
+          </h1>
+          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle">
+            预测未来患者状态及其不确定性。
+          </p>
+        </div>
+
+        <!-- Prediction Controls Toolbar -->
+        <div class="flex items-center gap-gutter-md bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-md py-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Horizon:</span>
+            <div class="inline-flex bg-light-surface rounded p-1 border border-light-outline-variant font-mono text-mono-sm">
+              <button type="button" onclick="setHorizon(3, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant">3 Steps</button>
+              <button type="button" onclick="setHorizon(5, this)" class="px-gutter-sm py-1 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant">5 Steps</button>
+            </div>
+          </div>
+
+          <span class="text-light-outline-variant">|</span>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Interval:</span>
+            <div class="inline-flex bg-light-surface rounded p-1 border border-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <button type="button" onclick="setStepDays(30, this)" class="px-gutter-sm py-1 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant">30d</button>
+              <button type="button" onclick="setStepDays(60, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant">60d</button>
+              <button type="button" onclick="setStepDays(90, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant">90d</button>
+              <button type="button" onclick="setStepDays(120, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant">120d</button>
+            </div>
+          </div>
+
+          <span class="text-light-outline-variant">|</span>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Calibration:</span>
+            <div class="inline-flex bg-light-surface rounded p-1 border border-light-outline-variant font-label text-label-sm">
+              <button type="button" onclick="setMethod(&#39;Gaussian&#39;, this)" class="px-gutter-sm py-1 rounded-sm text-light-on-surface-variant">Gaussian</button>
+              <button type="button" onclick="setMethod(&#39;Conformal&#39;, this)" class="px-gutter-sm py-1 rounded-sm bg-light-surface-container text-light-on-surface border border-light-outline-variant">Conformal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Forecasting Chart + Right Inspector (~60% vertical height) -->
+      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Hero Time-Series Forecasting Chart (9 cols) -->
+        <section class="col-span-9 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between">
+          <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+            <div class="flex items-baseline gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface" id="hero-feature-title">AFP — Alpha-Fetoprotein</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant" id="hero-feature-unit">Unit: ng/mL</span>
+            </div>
+            <div class="flex items-center gap-gutter-lg font-label text-label-sm text-light-on-surface-variant">
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-historical-zinc inline-block"></span>Historical</span>
+              <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-medical-red inline-block"></span>Predicted Mean</span>
+              <label class="inline-flex items-center gap-gutter-xs cursor-pointer">
+                <input type="checkbox" checked onchange="toggleBands(this.checked)" class="rounded-sm border-light-outline text-medical-red focus:ring-medical-red">
+                <span>80% / 90% / 95% Predictive Intervals</span>
+              </label>
+            </div>
+          </header>
+
+          <div class="py-gutter-sm">
+            <svg id="forecast-hero-svg" viewBox="0 0 1120 340" class="w-full h-[340px]" aria-label="Clinical forecasting time series chart">
+              <!-- Future Background Region -->
+              <rect x="640" y="20" width="450" height="275" fill="#FAFAFA"></rect>
+              <!-- Gridlines -->
+              <g stroke="#E5E5E5" stroke-width="1">
+                <line x1="60" y1="40" x2="1090" y2="40"></line>
+                <line x1="60" y1="104" x2="1090" y2="104"></line>
+                <line x1="60" y1="168" x2="1090" y2="168"></line>
+                <line x1="60" y1="232" x2="1090" y2="232"></line>
+                <line x1="60" y1="295" x2="1090" y2="295"></line>
+              </g>
+
+              <!-- Y-Axis Ticks -->
+              <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="end">
+                <text x="52" y="44" id="y-tick-4">350</text>
+                <text x="52" y="108" id="y-tick-3">260</text>
+                <text x="52" y="172" id="y-tick-2">175</text>
+                <text x="52" y="236" id="y-tick-1">90</text>
+                <text x="52" y="299" id="y-tick-0">0</text>
+              </g>
+
+              <!-- Nested Predictive Interval Bands (Flat Opacity Steps, NO Gradients) -->
+              <g id="pi-bands">
+                <!-- 95% Interval (opacity 0.07) -->
+                <polygon id="pi-95" points="640,164 730,132 820,104 910,78 1000,52 1090,32 1090,224 1000,214 910,202 820,190 730,178 640,164" fill="#D92D35" fill-opacity="0.07"></polygon>
+                <!-- 90% Interval (opacity 0.12) -->
+                <polygon id="pi-90" points="640,164 730,140 820,116 910,94 1000,72 1090,54 1090,202 1000,194 910,186 820,178 730,171 640,164" fill="#D92D35" fill-opacity="0.12"></polygon>
+                <!-- 80% Interval (opacity 0.18) -->
+                <polygon id="pi-80" points="640,164 730,147 820,130 910,112 1000,96 1090,80 1090,178 1000,174 910,168 820,164 730,162 640,164" fill="#D92D35" fill-opacity="0.18"></polygon>
+              </g>
+
+              <!-- Prediction Origin Line t0 -->
+              <line x1="640" y1="20" x2="640" y2="295" stroke="#171717" stroke-width="1.2" stroke-dasharray="4 3"></line>
+              <text x="632" y="34" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">HISTORICAL</text>
+              <text x="648" y="34" text-anchor="start" fill="#D92D35" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">ORIGIN t₀ · 2025-11-14</text>
+
+              <!-- Historical Line (#A1A1AA) -->
+              <polyline id="hist-line" points="80,256 173,248 266,262 360,252 453,228 546,196 640,164" fill="none" stroke="#A1A1AA" stroke-width="2.2"></polyline>
+              <g id="hist-dots" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="2">
+                <circle cx="80" cy="256" r="3.5"></circle>
+                <circle cx="173" cy="248" r="3.5"></circle>
+                <circle cx="266" cy="262" r="3.5"></circle>
+                <circle cx="360" cy="252" r="3.5"></circle>
+                <circle cx="453" cy="228" r="3.5"></circle>
+                <circle cx="546" cy="196" r="3.5"></circle>
+              </g>
+
+              <!-- Future Predicted Mean Line (#D92D35) -->
+              <polyline id="pred-line" points="640,164 730,154 820,145 910,136 1000,128 1090,120" fill="none" stroke="#D92D35" stroke-width="2.5"></polyline>
+              <g id="pred-dots" fill="#FFFFFF" stroke="#D92D35" stroke-width="2">
+                <circle cx="730" cy="154" r="3.5"></circle>
+                <circle cx="820" cy="145" r="3.5"></circle>
+                <circle cx="910" cy="136" r="4.5" fill="#D92D35"></circle>
+                <circle cx="1000" cy="128" r="3.5"></circle>
+                <circle cx="1090" cy="120" r="3.5"></circle>
+              </g>
+
+              <!-- Current State Marker -->
+              <circle cx="640" cy="164" r="5.5" fill="#D92D35" stroke="#FFFFFF" stroke-width="1.5"></circle>
+
+              <!-- X-Axis Labels -->
+              <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="middle">
+                <text x="80" y="318">2023-11</text>
+                <text x="266" y="318">2024-06</text>
+                <text x="453" y="318">2025-02</text>
+                <text x="640" y="318" fill="#171717" font-weight="600">t₀</text>
+                <text x="730" y="318" fill="#930016">+30d</text>
+                <text x="820" y="318" fill="#930016">+60d</text>
+                <text x="910" y="318" fill="#D92D35" font-weight="600">+90d</text>
+                <text x="1000" y="318" fill="#930016">+120d</text>
+                <text x="1090" y="318" fill="#930016">+150d</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Right Compact Prediction Inspector (3 cols) -->
+        <section class="col-span-3 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <header class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 class="font-title text-title-sm text-light-on-surface">Prediction Inspector</h2>
+            <p class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" id="insp-target-step">Target: +90d (2026-02-12)</p>
+          </header>
+
+          <div class="flex flex-col gap-gutter-md flex-1">
+            <div class="p-gutter-md bg-light-surface rounded border border-light-outline-variant">
+              <span class="font-label text-label-sm text-light-on-surface-variant block">Current Observed Value (t₀)</span>
+              <span class="font-headline text-headline-md text-light-on-surface tabular-nums" id="insp-obs-val">184.2 ng/mL</span>
+            </div>
+
+            <div class="p-gutter-md bg-medical-red-tint rounded border border-medical-red">
+              <span class="font-label text-label-sm text-medical-red-deep block">Predicted Mean Value</span>
+              <span class="font-headline text-headline-md text-medical-red-deep tabular-nums" id="insp-pred-val">218.6 ng/mL</span>
+            </div>
+
+            <div class="border border-light-outline-variant rounded divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">80% Interval</span>
+                <span class="text-light-on-surface" id="insp-pi80">[174.0, 263.2]</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">90% Interval</span>
+                <span class="text-light-on-surface" id="insp-pi90">[161.4, 275.8]</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">95% Interval</span>
+                <span class="text-light-on-surface" id="insp-pi95">[148.5, 288.7]</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">Forecast Horizon</span>
+                <span class="text-light-on-surface" id="insp-horizon">5 Steps × 30d</span>
+              </div>
+              <div class="flex justify-between px-gutter-md py-gutter-sm">
+                <span class="text-light-on-surface-variant">Interval Method</span>
+                <span class="text-light-on-surface" id="insp-method">Conformal Calibrated</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="pt-gutter-sm border-t border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant">
+            Click any feature tile below to inspect its trajectory.
+          </footer>
+        </section>
+
+      </div>
+
+      <!-- Grid of 10 Clinical Feature Mini-Charts (5x2) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-sm text-light-on-surface">10 Clinical Feature Forecasts</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant">Select a feature to update the primary forecast chart</span>
+        </div>
+
+        <div id="mini-charts-grid" class="grid grid-cols-5 gap-gutter-md">
+          <!-- Populated cleanly via JS for 10 distinct HCC biomarkers -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Bottom Status Bar (32px) -->
+    <footer class="h-8 bg-light-surface-container border-t border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-gutter-xs text-light-on-surface">
+          <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface inline-block"></span>
+          Model Connected · MWM-1.0
+        </span>
+        <span>Observation Time: 2025-11-14</span>
+        <span>Simulation Horizon: +90d (2026-02-12)</span>
+      </div>
+      <div class="flex items-center gap-gutter-lg">
+        <span>Synthetic Patient</span>
+        <span>Research Use Only</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Minimal Floating Presentation Controller -->
+  <div id="presentation-controller" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-lg py-gutter-sm flex items-center gap-gutter-lg shadow-sm">
+    <div class="flex items-center gap-gutter-xs">
+      <button type="button" onclick="prevScene()" aria-label="Previous scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_previous</span>
+      </button>
+      <button type="button" id="pres-play-btn" onclick="togglePresPlay()" aria-label="Play or pause" class="w-7 h-7 inline-flex items-center justify-center rounded bg-medical-red text-on-medical-red">
+        <span class="material-symbols-outlined text-[16px]">pause</span>
+      </button>
+      <button type="button" onclick="nextScene()" aria-label="Next scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">skip_next</span>
+      </button>
+      <button type="button" onclick="restartPres()" aria-label="Restart" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+        <span class="material-symbols-outlined text-[16px]">replay</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-gutter-sm font-mono text-mono-sm tabular-nums">
+      <span class="text-medical-red font-medium">03 / 05</span>
+      <span class="text-light-on-surface">Future Prediction (20s)</span>
+      <div class="w-40 h-1.5 bg-light-surface rounded-full overflow-hidden border border-light-outline-variant">
+        <div class="h-full bg-medical-red w-[56%]"></div>
+      </div>
+      <span class="text-light-on-surface-variant">00:45 / 01:20</span>
+    </div>
+    <button type="button" onclick="toggleFullscreen()" aria-label="Fullscreen" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
+      <span class="material-symbols-outlined text-[16px]">fullscreen</span>
+    </button>
+    <button type="button" onclick="togglePresentationMode()" class="font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface px-gutter-sm">Exit</button>
+  </div>
+
+  <script>
+    const features = [
+      { id: 'afp', code: 'AFP', name: 'Alpha-Fetoprotein', unit: 'ng/mL', obs: '184.2', pred: '218.6', pi80: '[174.0, 263.2]', pi90: '[161.4, 275.8]', pi95: '[148.5, 288.7]', ticks: ['350','260','175','90','0'], hist: '80,256 173,248 266,262 360,252 453,228 546,196 640,164', predPts: '640,164 730,154 820,145 910,136 1000,128 1090,120' },
+      { id: 'pivka', code: 'PIVKA-II', name: 'Des-gamma-carboxy Prothrombin', unit: 'mAU/mL', obs: '412.0', pred: '519.0', pi80: '[440.0, 598.0]', pi90: '[418.2, 620.0]', pi95: '[396.0, 642.0]', ticks: ['800','600','400','200','0'], hist: '80,248 173,242 266,252 360,236 453,210 546,184 640,156', predPts: '640,156 730,142 820,128 910,115 1000,104 1090,94' },
+      { id: 'alb', code: 'Albumin', name: 'Serum Albumin', unit: 'g/L', obs: '38.4', pred: '37.5', pi80: '[35.8, 39.2]', pi90: '[35.2, 39.8]', pi95: '[34.6, 40.4]', ticks: ['50','42','35','28','20'], hist: '80,128 173,132 266,136 360,134 453,142 546,148 640,154', predPts: '640,154 730,159 820,164 910,169 1000,174 1090,179' },
+      { id: 'bili', code: 'T-Bil', name: 'Total Bilirubin', unit: 'µmol/L', obs: '19.6', pred: '21.4', pi80: '[18.1, 24.7]', pi90: '[17.2, 25.6]', pi95: '[16.2, 26.6]', ticks: ['40','30','20','10','0'], hist: '80,204 173,198 266,202 360,192 453,186 546,178 640,170', predPts: '640,170 730,164 820,158 910,152 1000,146 1090,140' },
+      { id: 'alt', code: 'ALT', name: 'Alanine Aminotransferase', unit: 'U/L', obs: '42.0', pred: '46.5', pi80: '[38.0, 55.0]', pi90: '[35.6, 57.4]', pi95: '[33.2, 59.8]', ticks: ['100','75','50','25','0'], hist: '80,190 173,178 266,198 360,188 453,182 546,184 640,180', predPts: '640,180 730,176 820,172 910,168 1000,164 1090,160' },
+      { id: 'ast', code: 'AST', name: 'Aspartate Aminotransferase', unit: 'U/L', obs: '51.4', pred: '56.2', pi80: '[46.8, 65.6]', pi90: '[44.1, 68.3]', pi95: '[41.4, 71.0]', ticks: ['100','75','50','25','0'], hist: '80,182 173,174 266,184 360,176 453,168 546,162 640,158', predPts: '640,158 730,153 820,148 910,143 1000,138 1090,134' },
+      { id: 'plt', code: 'Platelets', name: 'Platelet Count', unit: '×10⁹/L', obs: '118', pred: '111', pi80: '[99, 123]', pi90: '[95, 127]', pi95: '[91, 131]', ticks: ['200','150','100','50','0'], hist: '80,126 173,130 266,134 360,138 453,144 546,150 640,156', predPts: '640,156 730,161 820,166 910,171 1000,176 1090,180' },
+      { id: 'inr', code: 'INR', name: 'International Normalized Ratio', unit: 'ratio', obs: '1.14', pred: '1.18', pi80: '[1.10, 1.26]', pi90: '[1.08, 1.28]', pi95: '[1.05, 1.31]', ticks: ['1.8','1.5','1.2','0.9','0.6'], hist: '80,192 173,188 266,186 360,184 453,178 546,174 640,170', predPts: '640,170 730,166 820,162 910,158 1000,154 1090,150' },
+      { id: 'cr', code: 'Creatinine', name: 'Serum Creatinine', unit: 'µmol/L', obs: '74.2', pred: '75.8', pi80: '[68.5, 83.1]', pi90: '[66.4, 85.2]', pi95: '[64.2, 87.4]', ticks: ['140','110','80','50','20'], hist: '80,178 173,176 266,174 360,176 453,175 546,173 640,172', predPts: '640,172 730,171 820,170 910,169 1000,168 1090,167' },
+      { id: 'albi', code: 'ALBI', name: 'ALBI Grade Score', unit: 'score', obs: '-2.54', pred: '-2.41', pi80: '[-2.58, -2.24]', pi90: '[-2.63, -2.19]', pi95: '[-2.68, -2.14]', ticks: ['-1.0','-1.5','-2.0','-2.5','-3.0'], hist: '80,198 173,194 266,192 360,188 453,180 546,174 640,168', predPts: '640,168 730,162 820,156 910,150 1000,144 1090,138' }
+    ];
+
+    let activeId = 'afp';
+    function renderMiniGrid() {
+      const grid = document.getElementById('mini-charts-grid');
+      grid.innerHTML = '';
+      features.forEach(f => {
+        const isActive = f.id === activeId;
+        const card = document.createElement('div');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('data-component-id', 'card-interactive-2');
+        card.setAttribute('data-component-type', 'card');
+        card.setAttribute('data-component-variant', 'interactive');
+        card.className = `bg-light-surface-container rounded p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change border ${isActive ? 'border-medical-red' : 'border-light-outline-variant hover:border-light-outline'}`;
+        card.onclick = () => selectFeature(f.id);
+        card.innerHTML = `
+          <div class="flex items-baseline justify-between">
+            <span class="font-label text-label-sm ${isActive ? 'text-medical-red-deep font-semibold' : 'text-light-on-surface'}">${f.code}</span>
+            <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">${f.obs} <span class="text-light-on-surface-variant">${f.unit}</span></span>
+          </div>
+          <svg viewBox="0 0 180 34" class="w-full h-8" aria-hidden="true">
+            <line x1="108" y1="2" x2="108" y2="32" stroke="#E5E5E5" stroke-width="1" stroke-dasharray="2 2" />
+            <polyline points="4,26 24,24 44,26 64,22 84,18 108,15" fill="none" stroke="#A1A1AA" stroke-width="1.5" />
+            <polyline points="108,15 126,13 144,11 162,9 176,7" fill="none" stroke="#D92D35" stroke-width="1.8" />
+            <circle cx="108" cy="15" r="2.5" fill="#D92D35" />
+          </svg>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectFeature(id) {
+      activeId = id;
+      const f = features.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('hero-feature-title').textContent = `${f.code} — ${f.name}`;
+      document.getElementById('hero-feature-unit').textContent = `Unit: ${f.unit}`;
+      document.getElementById('insp-obs-val').textContent = `${f.obs} ${f.unit}`;
+      document.getElementById('insp-pred-val').textContent = `${f.pred} ${f.unit}`;
+      document.getElementById('insp-pi80').textContent = f.pi80;
+      document.getElementById('insp-pi90').textContent = f.pi90;
+      document.getElementById('insp-pi95').textContent = f.pi95;
+      document.getElementById('hist-line').setAttribute('points', f.hist);
+      document.getElementById('pred-line').setAttribute('points', f.predPts);
+      f.ticks.forEach((t, i) => {
+        const el = document.getElementById(`y-tick-${4 - i}`);
+        if (el) el.textContent = t;
+      });
+      renderMiniGrid();
+    }
+
+    function toggleBands(show) {
+      document.getElementById('pi-bands').style.display = show ? 'block' : 'none';
+    }
+    function setActiveBtn(btn) {
+      btn.parentElement.querySelectorAll('button').forEach(b => {
+        b.classList.remove('bg-light-surface-container', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+        b.classList.add('text-light-on-surface-variant');
+      });
+      btn.classList.add('bg-light-surface-container', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+      btn.classList.remove('text-light-on-surface-variant');
+    }
+    let currentSteps = 5, currentDays = 30;
+    function setHorizon(n, btn) { currentSteps = n; setActiveBtn(btn); document.getElementById('insp-horizon').textContent = `${currentSteps} Steps × ${currentDays}d`; }
+    function setStepDays(d, btn) { currentDays = d; setActiveBtn(btn); document.getElementById('insp-horizon').textContent = `${currentSteps} Steps × ${currentDays}d`; }
+    function setMethod(m, btn) { setActiveBtn(btn); document.getElementById('insp-method').textContent = m === 'Conformal' ? 'Conformal Calibrated' : 'Gaussian Parametric'; }
+
+    renderMiniGrid();
+
+    let presActive = false;
+    function togglePresentationMode() {
+      presActive = !presActive;
+      document.getElementById('presentation-controller').hidden = !presActive;
+    }
+    function togglePresPlay() {
+      const icon = document.querySelector('#pres-play-btn span');
+      icon.textContent = icon.textContent === 'pause' ? 'play_arrow' : 'pause';
+    }
+    function nextScene() { window.location.href = '../04-treatment-simulation/TreatmentSimulation.html'; }
+    function prevScene() { window.location.href = '../02-disease-evolution/DiseaseEvolution.html'; }
+    function restartPres() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
+      else { document.exitFullscreen().catch(() => {}); }
+    }
+  </script>
+
+
+</body></html>

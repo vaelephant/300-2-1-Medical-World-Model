@@ -1,50 +1,55 @@
 import {
-  FEATURE_KEYS,
-  FEATURE_LABELS,
   FEATURE_UNITS,
+  PRIMARY_FEATURE_KEYS,
+  FEATURE_LABELS,
   type FeatureKey,
   type Visit,
 } from "../types"
+import LatentStateMatrix from "./LatentStateMatrix"
 
 type Props = {
   visits: Visit[]
   startIndex: number
   active: FeatureKey
   onSelect: (key: FeatureKey) => void
+  latent: number[] | null
+  latentLoading?: boolean
+  stamp?: string
 }
 
 function fmt(value: number | null | undefined) {
-  return value == null ? "—" : value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+  return value == null
+    ? "—"
+    : value.toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
 
 function Spark({ series }: { series: (number | null)[] }) {
   const points = series
     .map((v, i) => ({ i, v }))
-    .filter((p): p is { i: number; v: number } => p.v != null && Number.isFinite(p.v))
-  if (points.length < 2) {
-    return <div className="ce-spark" />
-  }
+    .filter(
+      (p): p is { i: number; v: number } =>
+        p.v != null && Number.isFinite(p.v),
+    )
+  if (points.length < 2) return <svg width="72" height="28" aria-hidden />
   const min = Math.min(...points.map((p) => p.v))
   const max = Math.max(...points.map((p) => p.v))
   const span = Math.max(max - min, 1e-6)
-  const path = points
-    .map((p, idx) => {
-      const x = (p.i / Math.max(series.length - 1, 1)) * 100
-      const y = 26 - ((p.v - min) / span) * 22
-      return `${idx === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`
-    })
-    .join(" ")
+  const coords = points.map((p) => {
+    const x = 2 + (p.i / Math.max(series.length - 1, 1)) * 62
+    const y = 24 - ((p.v - min) / span) * 18
+    return { x, y }
+  })
+  const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ")
+  const last = coords[coords.length - 1]
   return (
-    <svg className="ce-spark" viewBox="0 0 100 28" preserveAspectRatio="none">
-      <path d={path} fill="none" stroke="#a1a1aa" strokeWidth="1.4" />
-      {points.at(-1) && (
-        <circle
-          cx={(points.at(-1)!.i / Math.max(series.length - 1, 1)) * 100}
-          cy={26 - ((points.at(-1)!.v - min) / span) * 22}
-          r="2.2"
-          fill="#d92d35"
-        />
-      )}
+    <svg width="72" height="28" viewBox="0 0 72 28" aria-hidden>
+      <polyline
+        points={poly}
+        fill="none"
+        stroke="#A1A1AA"
+        strokeWidth="1.5"
+      />
+      <circle cx={last.x} cy={last.y} r="2.5" fill="#D92D35" />
     </svg>
   )
 }
@@ -54,42 +59,53 @@ export default function ClinicalMetricGrid({
   startIndex,
   active,
   onSelect,
+  latent,
+  latentLoading,
+  stamp,
 }: Props) {
   const history = visits.slice(0, startIndex + 1)
   const current = visits[startIndex]
 
   return (
-    <div className="ce-panel p-4 ce-scroll">
-      <p className="ce-eyebrow">Clinical Markers</p>
-      <p className="text-sm font-medium mb-2">临床指标 · 历史趋势</p>
-      {FEATURE_KEYS.map((key) => {
-        const series = history.map((v) => v.features[key] ?? null)
-        const unit = FEATURE_UNITS[key]
-        return (
-          <button
-            key={key}
-            type="button"
-            className="ce-metric-row w-full text-left"
-            style={{
-              background:
-                active === key ? "rgba(217, 45, 53, 0.04)" : "transparent",
-            }}
-            onClick={() => onSelect(key)}
-          >
-            <div>
-              <div className="font-medium">{FEATURE_LABELS[key]}</div>
-              <div className="text-[10px]" style={{ color: "var(--ce-faint)" }}>
-                {key}
-                {unit ? ` · ${unit}` : ""}
+    <section className="ce-panel ce-panel-right">
+      <header className="ce-panel-head">
+        <div>
+          <h2>Current Observations &amp; State Encoding</h2>
+          <p className="sub">
+            Multimodal clinical features mapped to 128-D latent vector
+          </p>
+        </div>
+        <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
+          {stamp ?? "—"}
+        </span>
+      </header>
+
+      <div className="ce-obs-grid">
+        {PRIMARY_FEATURE_KEYS.map((key) => {
+          const series = history.map((v) => v.features[key] ?? null)
+          const unit = FEATURE_UNITS[key]
+          return (
+            <button
+              key={key}
+              type="button"
+              className="ce-obs-card"
+              data-active={active === key}
+              onClick={() => onSelect(key)}
+            >
+              <div>
+                <span className="name">{FEATURE_LABELS[key]}</span>
+                <span className="val">
+                  {fmt(current?.features[key])}
+                  {unit ? <span className="unit">{unit}</span> : null}
+                </span>
               </div>
-            </div>
-            <Spark series={series} />
-            <div className="text-right font-medium">
-              {fmt(current?.features[key])}
-            </div>
-          </button>
-        )
-      })}
-    </div>
+              <Spark series={series} />
+            </button>
+          )
+        })}
+      </div>
+
+      <LatentStateMatrix values={latent} loading={latentLoading} />
+    </section>
   )
 }

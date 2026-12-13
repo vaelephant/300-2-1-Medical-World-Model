@@ -1,27 +1,22 @@
 import { Link } from "react-router-dom"
-import { Maximize2, Minimize2, RefreshCw } from "lucide-react"
+import { Maximize2, Minimize2, MonitorPlay } from "lucide-react"
 
 import { useClinical } from "./ClinicalContext"
 import { SCENE_META } from "./types"
 
-type Props = {
-  children: React.ReactNode
-}
+type Props = { children: React.ReactNode }
 
 export default function ClinicalLayout({ children }: Props) {
   const {
     scene,
     setScene,
     patientId,
-    modelLabel,
     modelVersion,
     connected,
     packageReady,
     presentationMode,
     setPresentationMode,
     currentVisit,
-    forecast,
-    refresh,
   } = useClinical()
 
   async function toggleFullscreen() {
@@ -32,41 +27,35 @@ export default function ClinicalLayout({ children }: Props) {
     }
   }
 
+  const dayLabel =
+    currentVisit != null ? `Day ${Math.round(currentVisit.day)}` : "—"
+
   return (
     <div className="ce-shell">
       <header className="ce-header">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="ce-brand">
           <span className="ce-brand-mark" />
-          <div className="min-w-0">
-            <div className="text-sm font-semibold tracking-tight">
-              TSD · MWM 1.0
-            </div>
-            <div className="text-[11px]" style={{ color: "var(--ce-muted)" }}>
-              Medical World Model · Clinical Experience
-            </div>
+          <span className="ce-brand-name">TSD · MWM 1.0</span>
+          <span className="ce-brand-sep">|</span>
+          <div className="ce-brand-sub">
+            <span className="ce-brand-sub-en">Medical World Model</span>
+            <span className="ce-brand-sub-zh">医疗世界模型</span>
           </div>
+          <span className="ce-chip-org">DR.SeeK</span>
         </div>
 
-        <div className="hidden md:flex items-center gap-4 text-xs" style={{ color: "var(--ce-muted)" }}>
-          <span>
-            Patient <strong style={{ color: "var(--ce-text)" }}>{patientId}</strong>
-          </span>
-          <span className="truncate max-w-[18rem]">{modelLabel}</span>
-          <span
-            className="rounded-full px-2 py-0.5 text-[10px] font-medium"
-            style={{
-              background: "rgba(217, 45, 53, 0.08)",
-              color: "var(--ce-brand)",
-            }}
-          >
-            Research Release
-          </span>
+        <div className="ce-header-actions">
+          <div className="ce-patient-chip">
+            <span className="dot" />
+            <span className="ce-mono">{patientId}</span>
+            <span className="ce-brand-sep">·</span>
+            <span className="ce-label-sm">HCC · Synthetic</span>
+          </div>
           {modelVersion && (
-            <span className="font-mono text-[10px]">{modelVersion}</span>
+            <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
+              {modelVersion}
+            </span>
           )}
-        </div>
-
-        <div className="flex items-center gap-2">
           {!presentationMode && (
             <Link to="/" className="ce-btn">
               Studio
@@ -74,22 +63,16 @@ export default function ClinicalLayout({ children }: Props) {
           )}
           <button
             type="button"
-            className={presentationMode ? "ce-btn-primary ce-btn" : "ce-btn"}
+            className="ce-btn"
+            data-active={presentationMode}
             onClick={() => setPresentationMode(!presentationMode)}
           >
-            {presentationMode ? "Exit Demo" : "Demo Mode"}
+            <MonitorPlay size={14} className="accent" />
+            Presentation Mode
           </button>
           <button
             type="button"
-            className="ce-btn"
-            aria-label="Refresh"
-            onClick={refresh}
-          >
-            <RefreshCw size={14} />
-          </button>
-          <button
-            type="button"
-            className="ce-btn"
+            className="ce-btn ce-btn-icon"
             aria-label="Fullscreen"
             onClick={() => void toggleFullscreen()}
           >
@@ -102,47 +85,47 @@ export default function ClinicalLayout({ children }: Props) {
         </div>
       </header>
 
-      <nav className="ce-nav" aria-label="Clinical Experience scenes">
-        {SCENE_META.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="ce-nav-item"
-            data-active={scene === item.id}
-            disabled={!item.available}
-            title={item.available ? item.zh : "Coming in a later phase"}
-            onClick={() => item.available && setScene(item.id)}
-          >
-            {item.en}
-          </button>
-        ))}
+      <nav className="ce-nav" aria-label="Primary application stages">
+        <div className="ce-nav-list">
+          {SCENE_META.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="ce-nav-item"
+              data-active={scene === item.id}
+              disabled={!item.available}
+              title={item.available ? item.zh : "Coming in a later phase"}
+              onClick={() => item.available && setScene(item.id)}
+            >
+              <span className="idx">{item.index}</span>
+              <span className="en">{item.en}</span>
+              <span className="zh">{item.zh}</span>
+            </button>
+          ))}
+        </div>
+        <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
+          Origin t₀: {dayLabel}
+        </span>
       </nav>
 
       <main className="ce-main">{children}</main>
 
       <footer className="ce-footer">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2">
-            <span
-              className={`ce-dot ${connected && packageReady ? "ce-dot-ok" : "ce-dot-err"}`}
-            />
+        <div className="ce-footer-left">
+          <span
+            className="status"
+            data-bad={!(connected && packageReady)}
+          >
+            <span className="dot" />
             {connected && packageReady
-              ? "Model connected"
-              : "Model unavailable"}
+              ? "Model Connected · MWM-1.0"
+              : "Model Unavailable"}
           </span>
-          <span>
-            Observation day{" "}
-            {currentVisit ? Math.round(currentVisit.day) : "—"}
-          </span>
-          <span>
-            Forecast anchor{" "}
-            {forecast ? Math.round(forecast.start_day) : "—"}
-          </span>
+          <span>Observation Time: {dayLabel}</span>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="ce-footer-right">
           <span>Synthetic Patient</span>
           <span>Research Use Only</span>
-          <span>Modeling Disease. Simulating the Future.</span>
         </div>
       </footer>
     </div>
