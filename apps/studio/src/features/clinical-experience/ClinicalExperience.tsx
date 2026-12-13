@@ -1,46 +1,45 @@
-import "./clinical-experience.css"
+import { useMemo } from "react"
+import { useSearchParams } from "react-router-dom"
 
-import { ClinicalProvider, useClinical } from "./ClinicalContext"
-import ClinicalLayout from "./ClinicalLayout"
-import DiseaseEvolution from "./scenes/DiseaseEvolution"
-import DigitalTwinUpdate from "./scenes/DigitalTwinUpdate"
-import FuturePrediction from "./scenes/FuturePrediction"
-import PatientJourney from "./scenes/PatientJourney"
-import TreatmentSimulation from "./scenes/TreatmentSimulation"
-import { SCENE_META } from "./types"
+import type { ClinicalScene } from "./types"
 
-function SceneRouter() {
-  const { scene } = useClinical()
-  switch (scene) {
-    case "journey":
-      return <PatientJourney />
-    case "evolution":
-      return <DiseaseEvolution />
-    case "prediction":
-      return <FuturePrediction />
-    case "simulation":
-      return <TreatmentSimulation />
-    case "update":
-      return <DigitalTwinUpdate />
-    default: {
-      const meta = SCENE_META.find((s) => s.id === scene)
-      return (
-        <div className="ce-placeholder">
-          <h2>{meta?.en}</h2>
-        </div>
-      )
-    }
-  }
+/**
+ * Clinical Experience presentation shell.
+ * Serves the Stitch export pixel-faithfully (HTML + assets under /stitch-mwm).
+ * Keep the Design. Animate the Science — visual source of truth is Stitch HTML.
+ */
+const STITCH_SCENES: Record<ClinicalScene, string> = {
+  journey: "/stitch-mwm/01-patient-journey/PatientJourney.html",
+  evolution: "/stitch-mwm/02-disease-evolution/DiseaseEvolution.html",
+  prediction: "/stitch-mwm/03-future-prediction/FuturePrediction.html",
+  simulation: "/stitch-mwm/04-treatment-simulation/TreatmentSimulation.html",
+  update: "/stitch-mwm/05-digital-twin-update/DigitalTwinUpdate.html",
+}
+
+function resolveScene(raw: string | null): ClinicalScene {
+  if (raw && raw in STITCH_SCENES) return raw as ClinicalScene
+  return "journey"
 }
 
 export default function ClinicalExperience() {
+  const [params] = useSearchParams()
+  const scene = resolveScene(params.get("scene"))
+  const src = useMemo(() => STITCH_SCENES[scene], [scene])
+
   return (
-    <div className="clinical-experience">
-      <ClinicalProvider>
-        <ClinicalLayout>
-          <SceneRouter />
-        </ClinicalLayout>
-      </ClinicalProvider>
-    </div>
+    <iframe
+      title="TSD · MWM 1.0 — Clinical Experience"
+      src={src}
+      style={{
+        position: "fixed",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        border: 0,
+        margin: 0,
+        padding: 0,
+        background: "#F5F5F7",
+      }}
+    />
   )
 }
