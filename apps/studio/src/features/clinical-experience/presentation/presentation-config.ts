@@ -1,25 +1,19 @@
 import type { ClinicalScene, FeatureKey } from "../types"
+import { PATIENT_ID, ANCHOR } from "../mock/mock-provider"
 
 /**
- * Demo input parameters only — never stores fake prediction outputs.
- * Results always come from live PackageInference via simulation API.
+ * Demo / presentation parameters. Forecast outputs come from Mock Provider
+ * this phase (not live model inference).
  */
 export const presentationConfig = {
-  modelId: "release:active" as const,
-  modelLabel: "TSD · MWM 1.0 · Research Release",
-  modelVersion: "1.0-research-candidate",
+  dataMode: "mock" as const,
+  modelId: "mock:demo" as const,
+  modelLabel: "TSD · MWM 1.0 · Mock Demo",
+  modelVersion: "mock-demo-1.0",
 
-  /** High completeness + enough treatments for Journey demo. */
-  demoPatientId: "SYN00027",
-  /** Curated shortlist for interactive mode (all from release:active). */
-  demoPatientIds: [
-    "SYN00027",
-    "SYN00042",
-    "SYN00009",
-    "SYN00018",
-    "SYN00046",
-  ],
-  startIndex: 12,
+  demoPatientId: PATIENT_ID,
+  demoPatientIds: [PATIENT_ID] as readonly string[],
+  startIndex: ANCHOR,
   horizon: 3,
   intervalDays: 30,
   defaultFeature: "afp" as FeatureKey,
@@ -37,7 +31,6 @@ export const presentationConfig = {
     },
   ],
 
-  /** Reveal index relative to startIndex for Digital Twin Update (Phase 3). */
   nextObservationOffset: 1,
 
   sceneDurationsMs: {
@@ -48,7 +41,15 @@ export const presentationConfig = {
     update: 10_000,
   } satisfies Record<ClinicalScene, number>,
 
-  storageKey: "mwm-clinical-experience-v1",
+  sceneOrder: [
+    "journey",
+    "evolution",
+    "prediction",
+    "simulation",
+    "update",
+  ] as const satisfies readonly ClinicalScene[],
+
+  storageKey: "mwm-clinical-experience-v2-mock",
 } as const
 
 export type PresentationConfig = typeof presentationConfig

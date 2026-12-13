@@ -4,12 +4,14 @@ type Props = {
   visits: Visit[]
   startIndex: number
   onSelect: (index: number) => void
+  futureSteps?: { day: number; label: string }[]
 }
 
 export default function ClinicalTimeline({
   visits,
   startIndex,
   onSelect,
+  futureSteps = [],
 }: Props) {
   return (
     <section className="ce-htimeline">
@@ -44,7 +46,6 @@ export default function ClinicalTimeline({
               data-active={visit.index === startIndex}
               data-tx={tx}
               onClick={() => onSelect(visit.index)}
-              title={`V${visit.index + 1} · Day ${Math.round(visit.day)}`}
             >
               <div className="dot" />
               <div className="lab">
@@ -55,6 +56,20 @@ export default function ClinicalTimeline({
             </button>
           )
         })}
+        {futureSteps.map((f) => (
+          <div key={f.label} className="ce-hnode" data-future="true" style={{ opacity: 0.55 }}>
+            <div
+              className="dot"
+              style={{
+                background: "#fff",
+                border: "1.5px solid #D92D35",
+              }}
+            />
+            <div className="lab" style={{ color: "#930016" }}>
+              {f.label}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   )

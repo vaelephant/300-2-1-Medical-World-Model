@@ -1,9 +1,14 @@
 type Props = {
   values: number[] | null
   loading?: boolean
+  title?: string
 }
 
-export default function LatentStateMatrix({ values, loading }: Props) {
+export default function LatentStateMatrix({
+  values,
+  loading,
+  title = "Patient State Encoding",
+}: Props) {
   if (loading) {
     return (
       <p className="ce-mono" style={{ color: "var(--ce-variant)" }}>
@@ -15,7 +20,7 @@ export default function LatentStateMatrix({ values, loading }: Props) {
   if (!values || values.length !== 128) {
     return (
       <p className="ce-mono" style={{ color: "var(--ce-medical-red)" }}>
-        Latent unavailable — requires formal model encoding.
+        Latent unavailable.
       </p>
     )
   }
@@ -27,14 +32,16 @@ export default function LatentStateMatrix({ values, loading }: Props) {
     <div className="ce-latent">
       <div className="ce-latent-head">
         <div>
-          <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.1px" }}>
-            Patient State Encoding
+          <span
+            style={{ fontSize: 14, fontWeight: 600, letterSpacing: "-0.1px" }}
+          >
+            {title}
           </span>
           <span
             className="ce-mono"
             style={{ marginLeft: 8, color: "var(--ce-variant)" }}
           >
-            16 × 8 Matrix · z(t₀) ∈ ℝ¹²⁸
+            16 × 8 Matrix · z ∈ ℝ¹²⁸
           </span>
         </div>
         <span className="ce-mono" style={{ color: "var(--ce-variant)" }}>
@@ -69,7 +76,7 @@ export default function LatentStateMatrix({ values, loading }: Props) {
       </div>
 
       <div className="ce-latent-legend">
-        <span>dim[0..127] · Neural state embedding</span>
+        <span>dim[0..127] · Neural state embedding · Mock</span>
         <div className="scale">
           <span>−2.0</span>
           <span

@@ -1,7 +1,7 @@
 import {
+  FEATURE_LABELS,
   FEATURE_UNITS,
   PRIMARY_FEATURE_KEYS,
-  FEATURE_LABELS,
   type FeatureKey,
   type Visit,
 } from "../types"
@@ -13,7 +13,6 @@ type Props = {
   active: FeatureKey
   onSelect: (key: FeatureKey) => void
   latent: number[] | null
-  latentLoading?: boolean
   stamp?: string
 }
 
@@ -43,12 +42,7 @@ function Spark({ series }: { series: (number | null)[] }) {
   const last = coords[coords.length - 1]
   return (
     <svg width="72" height="28" viewBox="0 0 72 28" aria-hidden>
-      <polyline
-        points={poly}
-        fill="none"
-        stroke="#A1A1AA"
-        strokeWidth="1.5"
-      />
+      <polyline points={poly} fill="none" stroke="#A1A1AA" strokeWidth="1.5" />
       <circle cx={last.x} cy={last.y} r="2.5" fill="#D92D35" />
     </svg>
   )
@@ -60,7 +54,6 @@ export default function ClinicalMetricGrid({
   active,
   onSelect,
   latent,
-  latentLoading,
   stamp,
 }: Props) {
   const history = visits.slice(0, startIndex + 1)
@@ -105,7 +98,7 @@ export default function ClinicalMetricGrid({
         })}
       </div>
 
-      <LatentStateMatrix values={latent} loading={latentLoading} />
+      <LatentStateMatrix values={latent} />
     </section>
   )
 }

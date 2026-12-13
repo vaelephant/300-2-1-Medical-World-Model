@@ -4,71 +4,78 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
-import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
-import {
-  fetchForecast,
-  fetchHealth,
-  fetchPatient,
-  fetchPatients,
-  fetchStatus,
-} from "./api"
+import { getDataProvider } from "./data/provider"
+import { ANCHOR, PATIENT_ID } from "./mock/mock-provider"
+import type { DemoPatientMeta, ScenarioDef } from "./mock/types"
 import { presentationConfig } from "./presentation/presentation-config"
 import type { ClinicalScene, FeatureKey, Forecast, Visit } from "./types"
 import { SCENE_META } from "./types"
-
-type Persisted = {
-  patientId: string
-  startIndex: number
-  feature: FeatureKey
-  scene: ClinicalScene
-}
 
 type ClinicalContextValue = {
   scene: ClinicalScene
   setScene: (scene: ClinicalScene) => void
   patientId: string
-  setPatientId: (id: string) => void
   startIndex: number
   setStartIndex: (index: number) => void
   feature: FeatureKey
   setFeature: (key: FeatureKey) => void
   presentationMode: boolean
   setPresentationMode: (on: boolean) => void
-  modelId: string
-  modelLabel: string
-  modelVersion: string | null
-  packageReady: boolean
-  connected: boolean
-  patients: { patient_id: string; visits: number }[]
+  hideChrome: boolean
+  setHideChrome: (on: boolean) => void
+  autoPlay: boolean
+  setAutoPlay: (on: boolean) => void
+  playing: boolean
+  setPlaying: (on: boolean) => void
+  speed: 0.5 | 1 | 2
+  setSpeed: (s: 0.5 | 1 | 2) => void
+  playhead: number
+  setPlayhead: (n: number) => void
+  horizon: number
+  setHorizon: (n: number) => void
+  intervalDays: number
+  setIntervalDays: (n: number) => void
+  intervalMethod: "gaussian" | "conformal"
+  setIntervalMethod: (m: "gaussian" | "conformal") => void
+  modality: string
+  setModality: (m: string) => void
+  dose: number
+  setDose: (d: number) => void
+  overlayView: boolean
+  setOverlayView: (on: boolean) => void
+  showBands: boolean
+  setShowBands: (on: boolean) => void
+  revealCount: number
+  revealNext: () => void
+  resetReveal: () => void
+  resetAll: () => void
+  nextScene: () => void
+  prevScene: () => void
+  meta: DemoPatientMeta | null
   visits: Visit[]
+  latents: number[][]
   currentVisit: Visit | null
-  latent: number[] | null
+  currentLatent: number[] | null
   forecast: Forecast | null
+  scenarioForecasts: { scenario: ScenarioDef; forecast: Forecast }[]
+  scenarios: ScenarioDef[]
+  followUps: Visit[]
+  followUpLatents: number[][]
+  revealedVisits: Visit[]
   loading: boolean
   error: string | null
-  refresh: () => void
+  dataMode: "mock" | "live"
+  disclaimer: string
+  modelVersion: string
 }
 
 const ClinicalContext = createContext<ClinicalContextValue | null>(null)
-
-function readPersisted(): Partial<Persisted> {
-  try {
-    const raw = sessionStorage.getItem(presentationConfig.storageKey)
-    if (!raw) return {}
-    return JSON.parse(raw) as Persisted
-  } catch {
-    return {}
-  }
-}
-
-function writePersisted(value: Persisted) {
-  sessionStorage.setItem(presentationConfig.storageKey, JSON.stringify(value))
-}
 
 function sceneFromParam(value: string | null): ClinicalScene | null {
   if (!value) return null
@@ -77,164 +84,246 @@ function sceneFromParam(value: string | null): ClinicalScene | null {
 
 export function ClinicalProvider({ children }: { children: ReactNode }) {
   const [params, setParams] = useSearchParams()
-  const persisted = useMemo(() => readPersisted(), [])
+  const provider = getDataProvider()
+  const bundle = provider.getBundle(PATIENT_ID)
 
-  const initialScene =
-    sceneFromParam(params.get("scene")) ?? persisted.scene ?? "journey"
-
-  const [scene, setSceneState] = useState<ClinicalScene>(initialScene)
-  const [patientId, setPatientIdState] = useState(
-    persisted.patientId || presentationConfig.demoPatientId,
+  const [scene, setSceneState] = useState<ClinicalScene>(
+    sceneFromParam(params.get("scene")) ?? "journey",
   )
-  const [startIndex, setStartIndexState] = useState(
-    persisted.startIndex ?? presentationConfig.startIndex,
-  )
-  const [feature, setFeatureState] = useState<FeatureKey>(
-    persisted.feature ?? presentationConfig.defaultFeature,
+  const [startIndex, setStartIndexState] = useState(bundle.anchorIndex)
+  const [feature, setFeature] = useState<FeatureKey>(
+    presentationConfig.defaultFeature,
   )
   const [presentationMode, setPresentationMode] = useState(
     params.get("mode") === "presentation",
   )
-
-  const health = useQuery({
-    queryKey: ["ce-health"],
-    queryFn: fetchHealth,
-    refetchInterval: 5000,
-  })
-  const status = useQuery({
-    queryKey: ["ce-status"],
-    queryFn: fetchStatus,
-    refetchInterval: 5000,
-  })
-
-  const modelId = presentationConfig.modelId
-  const releaseReady =
-    health.data?.package_inference === true &&
-    (status.data?.models.some((m) => m.id === modelId) ?? false) &&
-    status.data?.ready === true
-
-  const patientsQuery = useQuery({
-    queryKey: ["ce-patients", modelId],
-    queryFn: () => fetchPatients(modelId),
-    enabled: releaseReady,
-  })
-
-  const patientQuery = useQuery({
-    queryKey: ["ce-patient", modelId, patientId],
-    queryFn: () => fetchPatient(modelId, patientId),
-    enabled: releaseReady && !!patientId,
-  })
-
-  const visits = patientQuery.data?.visits ?? []
-  const safeStart = Math.min(
-    Math.max(0, startIndex),
-    Math.max(0, visits.length - 1),
+  const [hideChrome, setHideChrome] = useState(false)
+  const [autoPlay, setAutoPlay] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState<0.5 | 1 | 2>(1)
+  const [playhead, setPlayhead] = useState(0)
+  const [horizon, setHorizon] = useState<number>(presentationConfig.horizon)
+  const [intervalDays, setIntervalDays] = useState<number>(
+    presentationConfig.intervalDays,
   )
+  const [intervalMethod, setIntervalMethod] = useState<
+    "gaussian" | "conformal"
+  >(presentationConfig.intervalMethod)
+  const [modality, setModality] = useState("none")
+  const [dose, setDose] = useState(1)
+  const [overlayView, setOverlayView] = useState(true)
+  const [showBands, setShowBands] = useState(true)
+  const [revealCount, setRevealCount] = useState(0)
 
-  const latentQuery = useQuery({
-    queryKey: ["ce-latent", modelId, patientId, safeStart],
-    queryFn: () =>
-      fetchForecast({
-        model_id: modelId,
-        patient_id: patientId,
-        start_index: safeStart,
-        mode: "simulation",
-        horizon: 1,
-        interval_days: presentationConfig.intervalDays,
-        modality: "none",
-        dose_intensity: 0,
-        interval_method: presentationConfig.intervalMethod,
-      }),
-    enabled: releaseReady && visits.length > 0,
-  })
+  const sceneTimer = useRef<number | null>(null)
 
-  useEffect(() => {
-    writePersisted({
-      patientId,
-      startIndex: safeStart,
-      feature,
-      scene,
-    })
-  }, [patientId, safeStart, feature, scene])
-
-  useEffect(() => {
-    const next = new URLSearchParams(params)
-    if (presentationMode) next.set("mode", "presentation")
-    else next.delete("mode")
-    next.set("scene", scene)
-    setParams(next, { replace: true })
-    // Intentionally sync URL from state, not the reverse on every params change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, presentationMode])
-
-  const setScene = useCallback((next: ClinicalScene) => {
-    setSceneState(next)
-  }, [])
-
-  const setPatientId = useCallback((id: string) => {
-    setPatientIdState(id)
-  }, [])
+  const setScene = useCallback(
+    (next: ClinicalScene) => {
+      setSceneState(next)
+      setPlayhead(0)
+      setPlaying(false)
+      const nextParams = new URLSearchParams(params)
+      nextParams.set("scene", next)
+      if (presentationMode) nextParams.set("mode", "presentation")
+      setParams(nextParams, { replace: true })
+    },
+    [params, presentationMode, setParams],
+  )
 
   const setStartIndex = useCallback((index: number) => {
     setStartIndexState(index)
+    setPlayhead(0)
   }, [])
 
-  const setFeature = useCallback((key: FeatureKey) => {
-    setFeatureState(key)
-  }, [])
+  const visits = bundle.visits
+  const latents = bundle.latents
+  const followUps = bundle.followUps
+  const followUpLatents = bundle.followUpLatents
+  const scenarios = bundle.scenarios
 
-  const refresh = useCallback(() => {
-    void health.refetch()
-    void status.refetch()
-    void patientsQuery.refetch()
-    void patientQuery.refetch()
-    void latentQuery.refetch()
-  }, [health, status, patientsQuery, patientQuery, latentQuery])
+  const revealedVisits = useMemo(
+    () => followUps.slice(0, revealCount),
+    [followUps, revealCount],
+  )
 
-  const error =
-    (!releaseReady &&
-      (health.data?.package_error ||
-        (!health.isPending && health.data?.package_inference === false
-          ? "正式发布模型未加载。请确认 Studio 后端已挂载 package_engine。"
-          : null))) ||
-    (health.error && String(health.error)) ||
-    (status.error && String(status.error)) ||
-    (patientsQuery.error && String(patientsQuery.error)) ||
-    (patientQuery.error && String(patientQuery.error)) ||
-    (latentQuery.error && String(latentQuery.error)) ||
-    null
+  const [forecastState, setForecastState] = useState<Forecast | null>(null)
+  const [scenarioForecasts, setScenarioForecasts] = useState<
+    { scenario: ScenarioDef; forecast: Forecast }[]
+  >([])
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const primary = await provider.getForecast({
+        patient_id: PATIENT_ID,
+        start_index: startIndex,
+        horizon,
+        interval_days: intervalDays,
+        modality,
+        dose_intensity: dose,
+        interval_method: intervalMethod,
+      })
+      const others = await Promise.all(
+        scenarios.map(async (scenario) => ({
+          scenario,
+          forecast: await provider.getForecast({
+            patient_id: PATIENT_ID,
+            start_index: startIndex,
+            horizon,
+            interval_days: intervalDays,
+            modality: scenario.modality,
+            dose_intensity: scenario.dose,
+            interval_method: intervalMethod,
+          }),
+        })),
+      )
+      if (!cancelled) {
+        setForecastState(primary)
+        setScenarioForecasts(others)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [
+    provider,
+    startIndex,
+    horizon,
+    intervalDays,
+    modality,
+    dose,
+    intervalMethod,
+    scenarios,
+  ])
+
+  // Local playback ticker (visit index or prediction step depending on scene)
+  useEffect(() => {
+    if (!playing) return
+    const ms = 900 / speed
+    const id = window.setInterval(() => {
+      setPlayhead((h) => h + 1)
+    }, ms)
+    return () => window.clearInterval(id)
+  }, [playing, speed])
+
+  // Auto presentation scene carousel
+  useEffect(() => {
+    if (!autoPlay || !presentationMode) {
+      if (sceneTimer.current) window.clearTimeout(sceneTimer.current)
+      return
+    }
+    const duration = presentationConfig.sceneDurationsMs[scene]
+    setPlaying(true)
+    sceneTimer.current = window.setTimeout(() => {
+      const order = presentationConfig.sceneOrder
+      const idx = order.indexOf(scene)
+      const next = order[(idx + 1) % order.length]
+      setScene(next)
+      if (idx === order.length - 1) {
+        // loop
+      }
+    }, duration / speed)
+    return () => {
+      if (sceneTimer.current) window.clearTimeout(sceneTimer.current)
+    }
+  }, [autoPlay, presentationMode, scene, speed, setScene])
+
+  const nextScene = useCallback(() => {
+    const order = presentationConfig.sceneOrder
+    const idx = order.indexOf(scene)
+    setScene(order[(idx + 1) % order.length])
+  }, [scene, setScene])
+
+  const prevScene = useCallback(() => {
+    const order = presentationConfig.sceneOrder
+    const idx = order.indexOf(scene)
+    setScene(order[(idx - 1 + order.length) % order.length])
+  }, [scene, setScene])
+
+  const revealNext = useCallback(() => {
+    setRevealCount((c) => Math.min(followUps.length, c + 1))
+  }, [followUps.length])
+
+  const resetReveal = useCallback(() => setRevealCount(0), [])
+
+  const resetAll = useCallback(() => {
+    setStartIndexState(ANCHOR)
+    setPlayhead(0)
+    setPlaying(false)
+    setRevealCount(0)
+    setHorizon(presentationConfig.horizon)
+    setIntervalDays(presentationConfig.intervalDays)
+    setIntervalMethod(presentationConfig.intervalMethod)
+    setModality("none")
+    setFeature(presentationConfig.defaultFeature)
+    setScene("journey")
+  }, [setScene])
+
+  const currentVisit = visits[startIndex] ?? null
+  const currentLatent = latents[startIndex] ?? null
 
   const value: ClinicalContextValue = {
     scene,
     setScene,
-    patientId,
-    setPatientId,
-    startIndex: safeStart,
+    patientId: PATIENT_ID,
+    startIndex,
     setStartIndex,
     feature,
     setFeature,
     presentationMode,
-    setPresentationMode,
-    modelId,
-    modelLabel: presentationConfig.modelLabel,
-    modelVersion:
-      latentQuery.data?.model_version ??
-      health.data?.release ??
-      presentationConfig.modelVersion,
-    packageReady: releaseReady,
-    connected: health.data?.status === "ok",
-    patients: patientsQuery.data?.patients ?? [],
+    setPresentationMode: (on) => {
+      setPresentationMode(on)
+      const nextParams = new URLSearchParams(params)
+      if (on) nextParams.set("mode", "presentation")
+      else nextParams.delete("mode")
+      setParams(nextParams, { replace: true })
+    },
+    hideChrome,
+    setHideChrome,
+    autoPlay,
+    setAutoPlay,
+    playing,
+    setPlaying,
+    speed,
+    setSpeed,
+    playhead,
+    setPlayhead,
+    horizon,
+    setHorizon,
+    intervalDays,
+    setIntervalDays,
+    intervalMethod,
+    setIntervalMethod,
+    modality,
+    setModality,
+    dose,
+    setDose,
+    overlayView,
+    setOverlayView,
+    showBands,
+    setShowBands,
+    revealCount,
+    revealNext,
+    resetReveal,
+    resetAll,
+    nextScene,
+    prevScene,
+    meta: bundle.meta,
     visits,
-    currentVisit: visits[safeStart] ?? null,
-    latent: latentQuery.data?.initial_latent ?? null,
-    forecast: latentQuery.data ?? null,
-    loading:
-      health.isPending ||
-      status.isPending ||
-      (releaseReady && (patientsQuery.isPending || patientQuery.isPending)) ||
-      (releaseReady && visits.length > 0 && latentQuery.isPending),
-    error,
-    refresh,
+    latents,
+    currentVisit,
+    currentLatent,
+    forecast: forecastState,
+    scenarioForecasts,
+    scenarios,
+    followUps,
+    followUpLatents,
+    revealedVisits,
+    loading: !forecastState,
+    error: null,
+    dataMode: "mock",
+    disclaimer: bundle.disclaimer,
+    modelVersion: presentationConfig.modelVersion,
   }
 
   return (
