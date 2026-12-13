@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TSD · MWM 1.0 核心计算架构",
+    "subtitle": "Observation → Dynamics → Prediction → Uncertainty → Calibration",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-mwm-core-20261213-212907/mwm-core.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "obs_x",
+      "type": "external",
+      "label": "临床观测 X",
+      "sublabel": "B × T × 10",
+      "pos": [40, 80],
+      "size": [150, 64]
+    },
+    {
+      "id": "mask_m",
+      "type": "external",
+      "label": "缺失掩码 M",
+      "sublabel": "B × T × 10",
+      "pos": [40, 180],
+      "size": [150, 64]
+    },
+    {
+      "id": "delta_t",
+      "type": "external",
+      "label": "时间间隔 Δt",
+      "sublabel": "B × T",
+      "pos": [40, 340],
+      "size": [150, 64]
+    },
+    {
+      "id": "treat_a",
+      "type": "external",
+      "label": "治疗历史 A",
+      "sublabel": "B × T × 10",
+      "pos": [40, 440],
+      "size": [150, 64]
+    },
+    {
+      "id": "future_a",
+      "type": "external",
+      "label": "未来治疗 a",
+      "sublabel": "条件干预输入",
+      "pos": [560, 420],
+      "size": [150, 64]
+    },
+    {
+      "id": "encoder_o",
+      "type": "backend",
+      "label": "O · Observation Encoder",
+      "sublabel": "Temporal Transformer → 128-d z_t",
+      "tag": "473k params",
+      "pos": [280, 240],
+      "size": [220, 88]
+    },
+    {
+      "id": "dynamics_d",
+      "type": "backend",
+      "label": "D · Disease Dynamics",
+      "sublabel": "Controlled Neural ODE · RK4",
+      "tag": "dz/dt = fθ(z,a)",
+      "pos": [560, 240],
+      "size": [230, 88]
+    },
+    {
+      "id": "decoder_p",
+      "type": "backend",
+      "label": "P · Prediction Decoder",
+      "sublabel": "MLP → 10 项临床指标均值 μ",
+      "pos": [860, 160],
+      "size": [220, 80]
+    },
+    {
+      "id": "uncert_u",
+      "type": "backend",
+      "label": "U · Uncertainty Head",
+      "sublabel": "Gaussian Variance · Softplus",
+      "pos": [860, 280],
+      "size": [220, 80]
+    },
+    {
+      "id": "calib_c",
+      "type": "security",
+      "label": "C · Conformal Calibration",
+      "sublabel": "患者级 80 / 90 / 95% 区间",
+      "pos": [860, 400],
+      "size": [220, 80]
+    },
+    {
+      "id": "out_pred",
+      "type": "cloud",
+      "label": "临床指标预测",
+      "sublabel": "ŷ · 最多 5 步 · z 轨迹",
+      "pos": [1160, 180],
+      "size": [180, 80]
+    },
+    {
+      "id": "out_pi",
+      "type": "cloud",
+      "label": "概率预测区间",
+      "sublabel": "80 / 90 / 95% PI",
+      "pos": [1160, 380],
+      "size": [180, 80]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "输入张量",
+      "wraps": ["obs_x", "mask_m", "delta_t", "treat_a"],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "TSD · MWM 1.0 核心计算",
+      "wraps": ["encoder_o", "dynamics_d", "decoder_p", "uncert_u", "calib_c", "future_a"],
+      "pad": 22
+    },
+    {
+      "kind": "region",
+      "label": "模型输出",
+      "wraps": ["out_pred", "out_pi"],
+      "pad": 18
+    }
+  ],
+  "connections": [
+    {
+      "id": "x-to-o",
+      "from": "obs_x",
+      "to": "encoder_o",
+      "label": "观测",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m-to-o",
+      "from": "mask_m",
+      "to": "encoder_o",
+      "label": "掩码"
+    },
+    {
+      "id": "dt-to-o",
+      "from": "delta_t",
+      "to": "encoder_o",
+      "label": "Δt"
+    },
+    {
+      "id": "a-to-o",
+      "from": "treat_a",
+      "to": "encoder_o",
+      "label": "治疗史"
+    },
+    {
+      "id": "o-to-d",
+      "from": "encoder_o",
+      "to": "dynamics_d",
+      "label": "z_t",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fa-to-d",
+      "from": "future_a",
+      "to": "dynamics_d",
+      "label": "条件 a",
+      "variant": "dashed"
+    },
+    {
+      "id": "d-to-p",
+      "from": "dynamics_d",
+      "to": "decoder_p",
+      "label": "z_{t+Δt}",
+      "variant": "emphasis"
+    },
+    {
+      "id": "d-to-u",
+      "from": "dynamics_d",
+      "to": "uncert_u",
+      "label": "隐状态"
+    },
+    {
+      "id": "p-to-u",
+      "from": "decoder_p",
+      "to": "uncert_u",
+      "label": "μ",
+      "variant": "dashed"
+    },
+    {
+      "id": "u-to-c",
+      "from": "uncert_u",
+      "to": "calib_c",
+      "label": "σ²",
+      "variant": "security"
+    },
+    {
+      "id": "p-to-out",
+      "from": "decoder_p",
+      "to": "out_pred",
+      "label": "ŷ + 状态"
+    },
+    {
+      "id": "c-to-out",
+      "from": "calib_c",
+      "to": "out_pi",
+      "label": "PI",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "输入",
+      "items": [
+        "10 项临床特征 + 缺失掩码",
+        "不规则时间间隔与治疗条件"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "核心",
+      "items": [
+        "128 维患者隐状态",
+        "Controlled Neural ODE 连续演化",
+        "最多 5 个预测步长"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "不确定性",
+      "items": [
+        "条件高斯方差估计",
+        "患者级 conformal 校准区间"
+      ]
+    }
+  ]
+}

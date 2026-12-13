@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "96e0c377-384f-4886-b0d6-f2de99727b22",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-hospital-deploy-20261213-214500/candidate.json",
+  "output": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-hospital-deploy-20261213-214500/hospital-deploy.html",
+  "specification": {
+    "sha256": "bb80a3c6320aa0ddc84336ee37800f8d995d853bc4c91ec958b01b94df2d88c0",
+    "bytes": 4524
+  },
+  "artifact": {
+    "sha256": "e7d4e1c36b984adbff38d3e6af504615b0faca06e8895f080fafe003ac055345",
+    "bytes": 772766
+  }
+}

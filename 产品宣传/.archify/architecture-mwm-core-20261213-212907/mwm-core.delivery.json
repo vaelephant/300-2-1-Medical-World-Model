@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ca618b0c-fbae-4eef-aa7e-4fabad5c8625",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-mwm-core-20261213-212907/candidate.json",
+  "output": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-mwm-core-20261213-212907/mwm-core.html",
+  "specification": {
+    "sha256": "a3e933cecf58fb2c7c15264e53656ac45c4302390d0eef6c7a4be5d23fe81aa6",
+    "bytes": 5321
+  },
+  "artifact": {
+    "sha256": "d9b07cfeeabbc02a09f09614f8d6c0e50fedbd393015a905aa5f3a6a33fb1534",
+    "bytes": 770584
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Controlled Neural ODE · 疾病状态动力学",
+    "subtitle": "dz/dt = fθ(z, a)  →  z(t+Δt) = z(t) + ∫ fθ(z(s), a) ds",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-neural-ode-20261213-212907/neural-ode.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "z_t",
+      "type": "database",
+      "label": "当前隐状态 z_t",
+      "sublabel": "128 维患者状态",
+      "pos": [60, 260],
+      "size": [170, 72]
+    },
+    {
+      "id": "a_cond",
+      "type": "external",
+      "label": "治疗条件 a",
+      "sublabel": "干预假设 / 历史治疗",
+      "pos": [60, 100],
+      "size": [170, 72]
+    },
+    {
+      "id": "dt",
+      "type": "external",
+      "label": "演化时间 Δt",
+      "sublabel": "连续时间间隔",
+      "pos": [60, 420],
+      "size": [170, 72]
+    },
+    {
+      "id": "vector_field",
+      "type": "backend",
+      "label": "神经向量场 fθ",
+      "sublabel": "学习状态变化规律",
+      "tag": "dz/dt = fθ(z,a)",
+      "pos": [340, 240],
+      "size": [210, 96]
+    },
+    {
+      "id": "rk4",
+      "type": "backend",
+      "label": "RK4 数值积分",
+      "sublabel": "连续轨迹离散化",
+      "pos": [620, 240],
+      "size": [190, 96]
+    },
+    {
+      "id": "z_future",
+      "type": "cloud",
+      "label": "未来隐状态",
+      "sublabel": "z_{t+Δt} … z_{t+H}",
+      "pos": [900, 240],
+      "size": [180, 96]
+    },
+    {
+      "id": "traj_a",
+      "type": "frontend",
+      "label": "情景 A",
+      "sublabel": "无新增干预",
+      "pos": [1180, 100],
+      "size": [150, 64]
+    },
+    {
+      "id": "traj_b",
+      "type": "frontend",
+      "label": "情景 B",
+      "sublabel": "TACE 条件",
+      "pos": [1180, 240],
+      "size": [150, 64]
+    },
+    {
+      "id": "traj_c",
+      "type": "frontend",
+      "label": "情景 C",
+      "sublabel": "系统治疗条件",
+      "pos": [1180, 380],
+      "size": [150, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "条件输入",
+      "wraps": ["z_t", "a_cond", "dt"],
+      "pad": 18
+    },
+    {
+      "kind": "region",
+      "label": "连续时间动力学",
+      "wraps": ["vector_field", "rk4"],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "治疗条件分叉轨迹",
+      "wraps": ["traj_a", "traj_b", "traj_c"],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "id": "z-to-f",
+      "from": "z_t",
+      "to": "vector_field",
+      "label": "状态",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a-to-f",
+      "from": "a_cond",
+      "to": "vector_field",
+      "label": "条件 a"
+    },
+    {
+      "id": "dt-to-rk4",
+      "from": "dt",
+      "to": "rk4",
+      "label": "Δt"
+    },
+    {
+      "id": "f-to-rk4",
+      "from": "vector_field",
+      "to": "rk4",
+      "label": "向量场",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rk4-to-z",
+      "from": "rk4",
+      "to": "z_future",
+      "label": "积分轨迹",
+      "variant": "emphasis"
+    },
+    {
+      "id": "z-to-a",
+      "from": "z_future",
+      "to": "traj_a",
+      "label": "分支",
+      "variant": "dashed"
+    },
+    {
+      "id": "z-to-b",
+      "from": "z_future",
+      "to": "traj_b",
+      "label": "分支",
+      "variant": "emphasis"
+    },
+    {
+      "id": "z-to-c",
+      "from": "z_future",
+      "to": "traj_c",
+      "label": "分支",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "符号",
+      "items": [
+        "z：患者隐状态",
+        "a：治疗条件",
+        "Δt：状态演化时间"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "计算",
+      "items": [
+        "fθ 为训练得到的神经向量场",
+        "RK4 在给定 Δt 上积分得到未来状态"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "说明",
+      "items": [
+        "不同 a 产生假设性轨迹分叉",
+        "属条件预测，非已验证因果效应"
+      ]
+    }
+  ]
+}

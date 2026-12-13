@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b3d20936-a447-4341-97fa-ac802033c08f",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-neural-ode-20261213-212907/candidate.json",
+  "output": "/Users/yan/code/300-DR_MED/300-2-LLMFacotry/300-2-1-Medical-World-Model/产品宣传/.archify/architecture-neural-ode-20261213-212907/neural-ode.html",
+  "specification": {
+    "sha256": "38ee1334057c60cad346b6db1e1601f81516915c20b62fb5cc855619690f1ed8",
+    "bytes": 4116
+  },
+  "artifact": {
+    "sha256": "97570eae65f72c8b8ee497dafcaaaed684a6e22504334356def39bd73ac86736",
+    "bytes": 762840
+  }
+}

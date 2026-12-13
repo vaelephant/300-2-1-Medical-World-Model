@@ -1,0 +1,55 @@
+{
+  "source": "artifacts/releases/tsd-mwm-1.0/evaluation.json",
+  "research_only": true,
+  "calibration_patients": 500,
+  "test_patients": 500,
+  "coefficient_count": 150,
+  "patient_coverage": [
+    {
+      "level": 80,
+      "before": 8.04,
+      "after": 79.32,
+      "mpiw_relative_change": 86.68
+    },
+    {
+      "level": 90,
+      "before": 29.24,
+      "after": 89.51,
+      "mpiw_relative_change": 65.42
+    },
+    {
+      "level": 95,
+      "before": 52.85,
+      "after": 94.67,
+      "mpiw_relative_change": 55.25
+    }
+  ],
+  "multi_horizon": [
+    {
+      "step": 1,
+      "mse": 0.03451,
+      "crps": 0.093338
+    },
+    {
+      "step": 2,
+      "mse": 0.0406,
+      "crps": 0.103595
+    },
+    {
+      "step": 3,
+      "mse": 0.048614,
+      "crps": 0.114204
+    },
+    {
+      "step": 4,
+      "mse": 0.056932,
+      "crps": 0.124
+    },
+    {
+      "step": 5,
+      "mse": 0.065376,
+      "crps": 0.133129
+    }
+  ],
+  "note": "Synthetic cohort evaluation; not clinical diagnostic accuracy."
+}

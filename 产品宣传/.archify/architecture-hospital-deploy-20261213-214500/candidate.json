@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "From Clinical Data to Clinical Intelligence",
+    "subtitle": "Target Deployment Architecture · 医院落地目标架构",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-hospital-deploy-20261213-214500/hospital-deploy.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "his", "type": "external", "label": "HIS", "sublabel": "医院信息系统", "pos": [40, 80], "size": [120, 56] },
+    { "id": "emr", "type": "external", "label": "EMR", "sublabel": "电子病历", "pos": [180, 80], "size": [120, 56] },
+    { "id": "lis", "type": "external", "label": "LIS", "sublabel": "检验系统", "pos": [320, 80], "size": [120, 56] },
+    { "id": "pacs", "type": "external", "label": "PACS", "sublabel": "影像系统", "pos": [460, 80], "size": [120, 56] },
+    { "id": "follow", "type": "external", "label": "随访系统", "sublabel": "长期随访", "pos": [600, 80], "size": [120, 56] },
+
+    { "id": "odge", "type": "backend", "label": "ODGE 数据工厂", "sublabel": "本体 · 标准化 · 时间语义", "tag": "时序训练集", "pos": [140, 220], "size": [220, 72] },
+    { "id": "kee", "type": "database", "label": "KEE 知识工程", "sublabel": "指南 · 路径 · 检索", "pos": [420, 220], "size": [220, 72] },
+
+    { "id": "train", "type": "backend", "label": "模型工程", "sublabel": "训练 · 评估 · 校准 · 封装", "pos": [140, 360], "size": [220, 72] },
+    { "id": "mwm", "type": "cloud", "label": "TSD · MWM", "sublabel": "医疗世界模型核心", "tag": "Research Release", "pos": [420, 360], "size": [220, 72] },
+
+    { "id": "infer", "type": "backend", "label": "推理服务", "sublabel": "本地部署 · API", "pos": [780, 280], "size": [180, 64] },
+    { "id": "agent", "type": "frontend", "label": "临床智能体", "sublabel": "权限与审计", "pos": [780, 380], "size": [180, 64] },
+
+    { "id": "twin", "type": "frontend", "label": "患者数字孪生", "pos": [1040, 200], "size": [170, 56] },
+    { "id": "fu_app", "type": "frontend", "label": "智能随访", "pos": [1040, 280], "size": [170, 56] },
+    { "id": "journey", "type": "frontend", "label": "全病程管理", "pos": [1040, 360], "size": [170, 56] },
+    { "id": "cds", "type": "frontend", "label": "临床决策辅助", "pos": [1040, 440], "size": [170, 56] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "L1 医院数据源", "wraps": ["his", "emr", "lis", "pacs", "follow"], "pad": 16 },
+    { "kind": "region", "label": "L2 数据与知识工程", "wraps": ["odge", "kee"], "pad": 18 },
+    { "kind": "region", "label": "L3 模型工程", "wraps": ["train", "mwm"], "pad": 18 },
+    { "kind": "region", "label": "L4 AI 执行与推理", "wraps": ["infer", "agent"], "pad": 16 },
+    { "kind": "region", "label": "L5 临床应用", "wraps": ["twin", "fu_app", "journey", "cds"], "pad": 16 }
+  ],
+  "connections": [
+    { "id": "emr-odge", "from": "emr", "to": "odge", "label": "临床数据", "variant": "emphasis" },
+    { "id": "lis-odge", "from": "lis", "to": "odge" },
+    { "id": "follow-kee", "from": "follow", "to": "kee", "label": "随访语义", "variant": "dashed" },
+    { "id": "odge-train", "from": "odge", "to": "train", "label": "时序训练集", "variant": "emphasis" },
+    { "id": "train-mwm", "from": "train", "to": "mwm", "label": "封装模型", "variant": "emphasis" },
+    { "id": "mwm-infer", "from": "mwm", "to": "infer", "label": "推理权重" },
+    { "id": "kee-agent", "from": "kee", "to": "agent", "label": "知识服务", "variant": "dashed" },
+    { "id": "infer-agent", "from": "infer", "to": "agent" },
+    { "id": "agent-twin", "from": "agent", "to": "twin", "variant": "emphasis" },
+    { "id": "agent-fu", "from": "agent", "to": "fu_app" },
+    { "id": "agent-journey", "from": "agent", "to": "journey" },
+    { "id": "agent-cds", "from": "agent", "to": "cds" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "数据工厂",
+      "items": ["为世界模型提供时序训练数据", "不把知识库直接当作动力学训练输入"]
+    },
+    {
+      "dot": "emerald",
+      "title": "当前进度",
+      "items": ["研究版训练、封装、推理与演示闭环已完成", "真实医院数据接入与临床验证属于后续建设"]
+    },
+    {
+      "dot": "rose",
+      "title": "目标架构",
+      "items": ["医院本地部署 + 权限审计", "数字孪生 / 随访 / 全病程 / 决策辅助"]
+    }
+  ]
+}
