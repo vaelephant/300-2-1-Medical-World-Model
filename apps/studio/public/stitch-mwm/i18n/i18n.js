@@ -226,7 +226,7 @@
     root.appendChild(trigger)
     root.appendChild(menu)
 
-    const studio = headerActions.querySelector('a[href="/"]')
+    const studio = headerActions.querySelector('a[href="/studio"]')
     if (studio) headerActions.insertBefore(root, studio)
     else headerActions.appendChild(root)
   }

@@ -191,7 +191,7 @@ export default function BenchmarkPage() {
       {comparisonId ? (
         <Link
           className="control"
-          to={`/algorithms?tab=batch&comparison=${encodeURIComponent(comparisonId)}`}
+          to={`/studio/algorithms?tab=batch&comparison=${encodeURIComponent(comparisonId)}`}
         >
           ← Algorithm Comparison
         </Link>

@@ -44,25 +44,32 @@ createRoot(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Routes>
+            {/* Product: 全病程随访 CIS */}
+            <Route path="/" element={<ClinicalExperience workspace="clinical" />} />
+            {/* Demo: narrative Clinical Experience (01–05) */}
             <Route
               path="/clinical-experience"
-              element={<ClinicalExperience />}
+              element={<ClinicalExperience workspace="demo" />}
             />
-            <Route element={<Layout />}>
+
+            {/* Research Studio */}
+            <Route path="/studio" element={<Layout />}>
               <Route index element={<OverviewPage />} />
-              <Route path="/patients" element={<PatientCoursePage />} />
-              <Route path="/features" element={<FeatureEngineering />} />
-              <Route path="/hospital-data" element={<HospitalDataFeasibility />} />
-              <Route path="/training" element={<TrainingPage />} />
+              <Route path="patients" element={<PatientCoursePage />} />
+              <Route path="features" element={<FeatureEngineering />} />
+              <Route path="hospital-data" element={<HospitalDataFeasibility />} />
+              <Route path="training" element={<TrainingPage />} />
               <Route
-                path="/evaluation"
+                path="evaluation"
                 element={<TrainingPage evaluationOnly />}
               />
-              <Route path="/benchmark" element={<BenchmarkPage />} />
-              <Route path="/algorithms" element={<AlgorithmLab />} />
-              <Route path="/simulation" element={<SimulationPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="benchmark" element={<BenchmarkPage />} />
+              <Route path="algorithms" element={<AlgorithmLab />} />
+              <Route path="simulation" element={<SimulationPage />} />
+              <Route path="*" element={<Navigate to="/studio" replace />} />
             </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>

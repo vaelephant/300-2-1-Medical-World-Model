@@ -4,9 +4,9 @@ import { useSearchParams } from "react-router-dom"
 import type { ClinicalScene } from "./types"
 
 /**
- * Clinical Experience presentation shell.
- * Serves the Stitch export pixel-faithfully (HTML + assets under /stitch-mwm).
- * Keep the Design. Animate the Science — visual source of truth is Stitch HTML.
+ * Stitch HTML shell for both product surfaces:
+ * - clinical: 全病程随访 CIS
+ * - demo: narrative Clinical Experience (01–05)
  */
 const STITCH_SCENES: Record<ClinicalScene, string> = {
   journey: "/stitch-mwm/01-patient-journey/PatientJourney.html",
@@ -16,19 +16,43 @@ const STITCH_SCENES: Record<ClinicalScene, string> = {
   update: "/stitch-mwm/05-digital-twin-update/DigitalTwinUpdate.html",
 }
 
-function resolveScene(raw: string | null): ClinicalScene {
-  if (raw && raw in STITCH_SCENES) return raw as ClinicalScene
-  return "journey"
+type Workspace = "clinical" | "demo"
+
+type Props = {
+  /** Route-level shell: clinical CIS vs demo presentation */
+  workspace?: Workspace
 }
 
-export default function ClinicalExperience() {
+function resolveScene(
+  raw: string | null,
+  workspace: Workspace,
+): ClinicalScene {
+  if (raw && raw in STITCH_SCENES) return raw as ClinicalScene
+  return workspace === "demo" ? "journey" : "update"
+}
+
+export default function ClinicalExperience({
+  workspace = "clinical",
+}: Props) {
   const [params] = useSearchParams()
-  const scene = resolveScene(params.get("scene"))
-  const src = useMemo(() => STITCH_SCENES[scene], [scene])
+  const scene = resolveScene(params.get("scene"), workspace)
+
+  const src = useMemo(() => {
+    const url = new URL(STITCH_SCENES[scene], window.location.origin)
+    url.searchParams.set("ws", workspace)
+    const cis = params.get("cis")
+    if (cis) url.searchParams.set("cis", cis)
+    return `${url.pathname}${url.search}`
+  }, [scene, workspace, params])
+
+  const title =
+    workspace === "demo"
+      ? "TSD · MWM 1.0 — Clinical Experience"
+      : "TSD · MWM 1.0 — 全病程随访系统"
 
   return (
     <iframe
-      title="TSD · MWM 1.0 — Clinical Experience"
+      title={title}
       src={src}
       style={{
         position: "fixed",

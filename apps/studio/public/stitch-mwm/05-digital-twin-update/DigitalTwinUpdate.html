@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="en"><head>
+<!DOCTYPE html><html lang="zh-CN"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>05 — Digital Twin Update | TSD · MWM 1.0</title>
+  <title>05 — 随访更新 | TSD · MWM 1.0</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -99,7 +99,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div id="app-shell" class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="app-shell" class="min-h-screen flex flex-col bg-light-surface overflow-hidden" data-workspace="clinical">
 
     <!-- Global Header (48px) -->
     <header class="h-12 bg-light-surface-container border-b border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0">
@@ -125,8 +125,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">v1.0.4-ODE</span>
 
-        
-        <a href="/" target="_parent" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none"><span data-i18n="chrome.studio">Studio</span></a>
+        <a href="/studio" target="_parent" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none"><span data-i18n="chrome.studio">Studio</span></a>
 
         <button id="btn-presentation" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="togglePresentationMode()" aria-label="Presentation Mode" title="Presentation Mode" data-i18n-aria="chrome.presentation" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[16px] text-medical-red" aria-hidden="true">smart_display</span>
@@ -172,33 +171,294 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </nav>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 flex flex-col gap-gutter-lg p-gutter-xl">
+    <!-- Clinical chart header (dense EMR strip) -->
+    <div class="mwm-chart-bar mwm-clinical-only" aria-label="患者病历头">
+      <div class="row">
+        <span class="kv"><span class="k">门诊号</span><span class="v">OP-2024-08419</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">住院号</span><span class="v">ZY-2024-11903</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">病历号</span><span class="v">PT-HCC-0419</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">姓名</span><span class="v">张建国</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">性别/年龄</span><span class="v">男 · 58岁</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">身份证</span><span class="v">3301**********3816</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">科室/病区</span><span class="v">肝胆外科 · 门诊随访</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">主治/住院总</span><span class="v">李明华 / 王思远</span></span>
+        <span class="tag warn">过敏：青霉素</span>
+      </div>
+      <div class="row">
+        <span class="kv"><span class="k">主诊</span><span class="v">肝细胞癌 C22.0</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">分期</span><span class="v">BCLC B · CNLC IIa</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">Child-Pugh</span><span class="v" id="chart-child">A5</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">ECOG</span><span class="v">1</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">病因</span><span class="v">HBV · HBeAg(-)</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">抗病毒</span><span class="v">恩替卡韦 0.5mg qd</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">末次治疗</span><span class="v">TACE 2025-09-02</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">本次随访</span><span class="v" id="chart-visit-date">2025-12-14</span></span>
+        <span class="sep">|</span>
+        <span class="kv"><span class="k">下次计划</span><span class="v" id="chart-next-visit">2026-01-13</span></span>
+        <span class="tag">医保：职工</span>
+        <span class="tag">LIS 已同步</span>
+      </div>
+    </div>
 
-      <!-- Bilingual Title + Action Button -->
-      <div class="flex items-end justify-between">
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col gap-gutter-lg p-gutter-xl min-h-0">
+
+      <!-- Title + primary action -->
+      <div class="flex items-end justify-between gap-gutter-md">
         <div class="flex flex-col gap-gutter-xs mwm-scene-title">
-          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg" data-i18n="update.title">A Digital Twin That Evolves With the Patient</h1>
-          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant" data-design-text-token="cjk-subtitle" data-i18n="update.subtitle" data-i18n-force="zh" data-i18n-visible="bilingual">随患者真实观测持续更新的数字孪生</p>
+          <h1 class="font-headline text-headline-lg text-light-on-surface mwm-demo-only" data-design-text-token="headline-lg" data-i18n="update.title">A Digital Twin That Evolves With the Patient</h1>
+          <p class="font-cjk text-cjk-subtitle text-light-on-surface-variant mwm-demo-only" data-design-text-token="cjk-subtitle" data-i18n="update.subtitle" data-i18n-force="zh" data-i18n-visible="bilingual">随患者真实观测持续更新的数字孪生</p>
+          <h1 class="font-headline text-light-on-surface mwm-clinical-only" data-mwm-clinical-title="1">随访工作台 · 全病程闭环</h1>
+          <p class="font-cjk text-light-on-surface-variant mwm-clinical-only" data-mwm-clinical-sub="1">演化摘要 · 预测对照 · 检验入模 · 下一步</p>
         </div>
 
-        <div class="flex items-center gap-gutter-md">
-          <button id="btn-reveal-obs" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="revealNextObservation()" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-medical-red text-on-medical-red rounded border border-medical-red font-label text-label-md hover:bg-medical-red-deep transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">update</span>
-            <span data-design-text-token="label-md" id="reveal-btn-text" data-i18n="update.reveal.bi" data-i18n-visible="bilingual">Reveal Next Observation · 加载下一次随访观测</span><span data-i18n="update.reveal" data-i18n-visible="en" hidden>Reveal Next Observation</span><span data-i18n="update.reveal" data-i18n-visible="zh" hidden>加载下一次随访观测</span>
+        <!-- Demo keeps title actions; clinical uses spine actions only -->
+        <div class="mwm-action-bar mwm-demo-only flex items-center gap-1 shrink-0">
+          <button id="btn-reveal-obs" type="button" onclick="revealNextObservation()" class="mwm-btn mwm-btn-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
+            <span data-i18n="update.reveal.bi" data-i18n-visible="bilingual">Reveal Next Observation · 加载下一次随访观测</span>
+            <span data-i18n="update.reveal" data-i18n-visible="en" hidden>Reveal Next Observation</span>
+            <span data-i18n="update.reveal" data-i18n-visible="zh" hidden>加载下一次随访观测</span>
           </button>
+          <button type="button" onclick="resetObservation()" class="mwm-btn">Reset</button>
         </div>
       </div>
 
-      <!-- Main Observation & Prediction Feedback Chart + Feedback Loop -->
-      <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Clinical dense workspace -->
+      <div class="mwm-clinical-only mwm-clinical-workspace">
+        <div class="mwm-fu-spine" aria-label="本次随访闭环">
+          <div class="mwm-fu-spine-step">
+            <span class="n">1</span>
+            <div>
+              <div class="t">病程演化</div>
+              <div class="d">HCC · TACE×3 后标志物仍高，影像稳定 · <a href="../01-patient-journey/PatientJourney.html">病历</a></div>
+            </div>
+          </div>
+          <div class="mwm-fu-spine-step" data-tone="alert">
+            <span class="n">2</span>
+            <div>
+              <div class="t">预测对照</div>
+              <div class="d">AFP 实测 171.4 vs 预测 198.4（Δ −27）· PIVKA Δ −51.8</div>
+            </div>
+          </div>
+          <div class="mwm-fu-spine-step">
+            <span class="n">3</span>
+            <div>
+              <div class="t">入模更新</div>
+              <div class="d">导入本次 LIS 检验，校准孪生原点 t₁ → 下一窗口</div>
+            </div>
+          </div>
+          <div class="mwm-fu-spine-actions">
+            <button type="button" class="mwm-btn mwm-btn-primary" id="btn-reveal-obs-clinical" onclick="revealNextObservation()">
+              <span id="reveal-btn-text">导入检验</span>
+            </button>
+            <button type="button" class="mwm-btn" onclick="resetObservation()">撤销入模</button>
+            <span class="mwm-fu-spine-sep" aria-hidden="true"></span>
+            <a class="mwm-btn" href="../03-future-prediction/FuturePrediction.html">预测</a>
+            <a class="mwm-btn" href="../04-treatment-simulation/TreatmentSimulation.html">方案对照</a>
+            <a class="mwm-btn" href="../01-patient-journey/PatientJourney.html?cis=labs">检验</a>
+            <a class="mwm-btn" href="../01-patient-journey/PatientJourney.html?cis=imaging">影像</a>
+          </div>
+        </div>
 
-        <!-- Main Update Trajectory Chart (8 cols) -->
+        <div class="mwm-kpi-strip">
+          <div class="mwm-kpi" data-tone="alert">
+            <span class="k">AFP 实测</span>
+            <span class="v" id="kpi-afp">171.4</span>
+            <span class="s" id="kpi-afp-s">Δ预测 -27.0 · 参考 ≤20</span>
+          </div>
+          <div class="mwm-kpi" data-tone="alert">
+            <span class="k">PIVKA-II</span>
+            <span class="v" id="kpi-pivka">396.2</span>
+            <span class="s" id="kpi-pivka-s">Δ预测 -51.8 · 参考 ≤40</span>
+          </div>
+          <div class="mwm-kpi" data-tone="ok">
+            <span class="k">白蛋白 / TBil</span>
+            <span class="v" id="kpi-liver">38.7 / 18.9</span>
+            <span class="s">Child-Pugh A5 维持</span>
+          </div>
+          <div class="mwm-kpi" data-tone="ok">
+            <span class="k">肿瘤负荷</span>
+            <span class="v" id="kpi-tumor">3.2 cm × 2</span>
+            <span class="s">末次影像 2025-11-20 · 稳定</span>
+          </div>
+          <div class="mwm-kpi">
+            <span class="k">预测风险分层</span>
+            <span class="v" id="kpi-risk">中危 → 中低</span>
+            <span class="s" id="kpi-risk-s">90天进展概率 18%→14%</span>
+          </div>
+          <div class="mwm-kpi">
+            <span class="k">建议复诊</span>
+            <span class="v" id="kpi-fu">30 天</span>
+            <span class="s" id="kpi-fu-s">计划 2026-01-13 · 门诊+检验</span>
+          </div>
+        </div>
+
+        <!-- Full-width assimilation chart — AFP / PIVKA toggle -->
+        <section class="mwm-dense-panel mwm-viz-band">
+          <header>
+            <div>
+              <h2 id="assim-chart-title">AFP 纵向同化 · ng/mL</h2>
+              <span class="sub">历史实测 · t₀ 原预测 · 新观测入模后重估</span>
+            </div>
+            <div class="mwm-viz-header-right">
+              <div class="mwm-marker-toggle" role="tablist" aria-label="标志物">
+                <button type="button" class="is-active" data-marker="afp" onclick="setAssimMarker('afp')">AFP</button>
+                <button type="button" data-marker="pivka" onclick="setAssimMarker('pivka')">PIVKA-II</button>
+              </div>
+              <div class="mwm-viz-legend">
+                <span><i class="lg hist"></i>历史</span>
+                <span><i class="lg prior"></i>原预测</span>
+                <span><i class="lg upd"></i>更新后</span>
+                <span><i class="lg obs"></i>新观测</span>
+              </div>
+            </div>
+          </header>
+          <div class="mwm-viz-host" data-chart-host="clinical"></div>
+          <table class="mwm-mini-table mwm-viz-fc-table">
+            <thead>
+              <tr><th>时点</th><th class="num">原预测</th><th class="num">更新后</th><th class="num">Δ</th><th>说明</th></tr>
+            </thead>
+            <tbody id="forecast-tbody">
+              <tr><td>+30d</td><td class="num" id="fc-30p">188.2</td><td class="num" id="fc-30">176.1</td><td class="num" id="fc-30d">-12.1</td><td id="fc-30n">下次随访窗口</td></tr>
+              <tr><td>+60d</td><td class="num" id="fc-60p">176.4</td><td class="num" id="fc-60">168.4</td><td class="num" id="fc-60d">-8.0</td><td id="fc-60n">中期趋势</td></tr>
+              <tr><td>+90d</td><td class="num" id="fc-90p">164.0</td><td class="num" id="fc-90">159.2</td><td class="num" id="fc-90d">-4.8</td><td id="fc-90n">90天展望</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="mwm-dense-panel" style="padding-top:6px;padding-bottom:6px">
+          <header>
+            <h2>病程节点</h2>
+            <span class="sub">初诊 → 治疗 → 随访观测 · 当前入模时点高亮</span>
+          </header>
+          <div class="mwm-visit-rail" id="visit-rail">
+            <div class="node"><div class="d">2024-03-18</div><div class="m">初诊 HCC · BCLC B</div></div>
+            <div class="node"><div class="d">2024-04-02</div><div class="m">首次 TACE</div></div>
+            <div class="node"><div class="d">2025-02-11</div><div class="m">二次 TACE</div></div>
+            <div class="node"><div class="d">2025-09-02</div><div class="m">末次 TACE</div></div>
+            <div class="node" data-active="true" id="visit-node-t1"><div class="d">2025-11-14</div><div class="m">t₀ 预测起点</div></div>
+            <div class="node" data-active="true" id="visit-node-cur"><div class="d" id="visit-node-cur-d">2025-12-14</div><div class="m" id="visit-node-cur-m">t₁ 随访入模</div></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2 items-start">
+          <!-- Labs -->
+          <section class="col-span-7 mwm-dense-panel">
+            <header>
+              <div>
+                <h2>本次检验结果对照</h2>
+                <span class="sub" id="lab-matched-label">对照预测时点 t₁ · 2025-12-14</span>
+              </div>
+              <span class="sub" id="lab-source">LIS#L20251214-0831 · 已核对</span>
+            </header>
+            <div class="overflow-auto">
+              <table class="mwm-lab-table">
+                <thead>
+                  <tr>
+                    <th>项目</th>
+                    <th class="num">上次</th>
+                    <th class="num">预测</th>
+                    <th class="num">本次</th>
+                    <th>单位</th>
+                    <th>参考</th>
+                    <th class="num">Δ预测</th>
+                    <th>状态</th>
+                  </tr>
+                </thead>
+                <tbody id="lab-tbody">
+                  <tr data-flag="high"><td>AFP</td><td class="num" id="lab-prev-afp">186.2</td><td class="num">198.4</td><td class="num val" id="lab-afp">171.4</td><td>ng/mL</td><td>0–20</td><td class="num delta" id="lab-delta-afp">-27.0</td><td><span class="mwm-flag" data-flag="high">↑超参考</span></td></tr>
+                  <tr data-flag="high"><td>PIVKA-II</td><td class="num" id="lab-prev-pivka">412.0</td><td class="num">448.0</td><td class="num val" id="lab-pivka">396.2</td><td>mAU/mL</td><td>0–40</td><td class="num delta" id="lab-delta-pivka">-51.8</td><td><span class="mwm-flag" data-flag="high">↑超参考</span></td></tr>
+                  <tr data-flag="ok"><td>ALT</td><td class="num">42</td><td class="num">45</td><td class="num val" id="lab-alt">38</td><td>U/L</td><td>9–50</td><td class="num delta" id="lab-delta-alt">-7</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>AST</td><td class="num">48</td><td class="num">51</td><td class="num val" id="lab-ast">44</td><td>U/L</td><td>15–40</td><td class="num delta" id="lab-delta-ast">-7</td><td><span class="mwm-flag" data-flag="warn">↑临界</span></td></tr>
+                  <tr data-flag="ok"><td>白蛋白</td><td class="num">38.2</td><td class="num">38.1</td><td class="num val" id="lab-alb">38.7</td><td>g/L</td><td>35–55</td><td class="num delta" id="lab-delta-alb">+0.6</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>总胆红素</td><td class="num">19.4</td><td class="num">20.1</td><td class="num val" id="lab-bili">18.9</td><td>μmol/L</td><td>3.4–20.5</td><td class="num delta" id="lab-delta-bili">-1.2</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>INR</td><td class="num">1.08</td><td class="num">1.10</td><td class="num val" id="lab-inr">1.06</td><td>—</td><td>0.8–1.2</td><td class="num delta" id="lab-delta-inr">-0.04</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>血小板</td><td class="num">138</td><td class="num">138</td><td class="num val" id="lab-plt">142</td><td>×10⁹/L</td><td>125–350</td><td class="num delta" id="lab-delta-plt">+4</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>肌酐</td><td class="num">78</td><td class="num">80</td><td class="num val" id="lab-cr">76</td><td>μmol/L</td><td>57–111</td><td class="num delta" id="lab-delta-cr">-4</td><td><span class="mwm-flag" data-flag="ok">正常</span></td></tr>
+                  <tr data-flag="ok"><td>HBV DNA</td><td class="num">&lt;20</td><td class="num">—</td><td class="num val" id="lab-hbv">&lt;20</td><td>IU/mL</td><td>&lt;20</td><td class="num delta">—</td><td><span class="mwm-flag" data-flag="ok">未检出</span></td></tr>
+                  <tr data-flag="ok"><td>肿瘤长径</td><td class="num">3.2</td><td class="num">3.4</td><td class="num val" id="lab-tumor">3.2</td><td>cm</td><td>—</td><td class="num delta" id="lab-delta-tumor">-0.2</td><td><span class="mwm-flag" data-flag="ok">稳定</span></td></tr>
+                  <tr data-flag="ok"><td>病灶数</td><td class="num">2</td><td class="num">2</td><td class="num val" id="lab-n">2</td><td>个</td><td>—</td><td class="num delta">0</td><td><span class="mwm-flag" data-flag="ok">稳定</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="sub" style="margin-top:6px;font-size:10px;color:#707070">异常红标；Δ预测 = 本次实测 − 模型在同时点的先验预测。影像字段取自末次增强 CT/MRI。</p>
+          </section>
+
+          <!-- Right column: alerts + conclude + orders -->
+          <section class="col-span-5 flex flex-col gap-2">
+            <div class="mwm-dense-panel">
+              <header>
+                <h2>临床警示</h2>
+                <span class="sub" id="alert-count">2 项需关注</span>
+              </header>
+              <div class="mwm-alert-list" id="alert-list">
+                <div class="mwm-alert" data-level="high"><span class="lvl">高</span><span id="alert-1">AFP 171.4 仍高于参考上限（≤20），虽低于预测。</span></div>
+                <div class="mwm-alert" data-level="high"><span class="lvl">高</span><span id="alert-2">PIVKA-II 396.2 持续升高参考上限外，建议同步影像。</span></div>
+                <div class="mwm-alert" data-level="info"><span class="lvl">提示</span><span id="alert-3">肝功与凝血总体稳定，Child-Pugh A5 维持。</span></div>
+              </div>
+            </div>
+
+            <div class="mwm-dense-panel">
+              <header>
+                <h2>处置建议</h2>
+                <span class="sub">辅助参考 · 不替代医师判断</span>
+              </header>
+              <div class="mwm-conclude">
+                <div class="item"><span class="label">风险</span><span class="body" id="conclude-risk">AFP / PIVKA-II <em>低于</em>原预测，短期标志物走势向好。</span></div>
+                <div class="item"><span class="label">关注</span><span class="body" id="conclude-watch">标志物仍超参考；按 HCC 路径继续监测。</span></div>
+                <div class="item"><span class="label">复诊</span><span class="body" id="conclude-followup">建议 <em>30 天</em>复查 AFP+PIVKA-II；必要时影像。</span></div>
+                <div class="item"><span class="label">医嘱</span><span class="body" id="conclude-orders">续恩替卡韦；预约增强 MRI；营养门诊评估。</span></div>
+                <div class="item"><span class="label">入模</span><span class="body" id="conclude-assim">已同化 t₁ · 预测轨迹已重估</span></div>
+              </div>
+              <footer style="margin-top:8px;padding-top:6px;border-top:1px solid #e5e5e5;display:flex;justify-content:space-between;font-family:Source Code Pro,monospace;font-size:11px">
+                <span style="color:#707070">‖Δz‖₂</span>
+                <span style="color:#d92d35;font-weight:600" id="state-shift-norm-clinical">0.84</span>
+              </footer>
+            </div>
+
+            <div class="mwm-dense-panel">
+              <header>
+                <h2>近期就诊 / 治疗</h2>
+                <span class="sub">HIS 摘要</span>
+              </header>
+              <table class="mwm-mini-table">
+                <thead><tr><th>日期</th><th>类型</th><th>摘要</th></tr></thead>
+                <tbody>
+                  <tr><td>2025-12-14</td><td>门诊</td><td id="his-row-cur">随访抽血 · 入模中</td></tr>
+                  <tr><td>2025-11-20</td><td>影像</td><td>增强 CT · 病灶稳定</td></tr>
+                  <tr><td>2025-11-14</td><td>门诊</td><td>t₀ 评估 · 开具预测</td></tr>
+                  <tr><td>2025-09-02</td><td>介入</td><td>TACE（第 3 次）</td></tr>
+                  <tr><td>2025-08-28</td><td>住院</td><td>术前评估 3 天</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Demo grid -->
+      <div class="grid grid-cols-12 gap-gutter-md items-stretch flex-1 min-h-0 mwm-demo-only">
+        <!-- Demo: original chart (8) + assimilation loop (4) -->
         <section class="col-span-8 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between">
           <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
             <div>
-              <h2 class="font-title text-title-sm text-light-on-surface" class="font-title text-title-sm text-light-on-surface" data-i18n="update.chart">Longitudinal State Assimilation &amp; Re-Forecast (AFP · ng/mL)</h2>
-              <p class="font-body text-body-sm text-light-on-surface-variant" class="font-body text-body-sm text-light-on-surface-variant" data-i18n="update.chart.sub">Comparing prior prediction from t₀ against newly revealed follow-up observation at t₁</p>
+              <h2 class="font-title text-title-sm text-light-on-surface" data-i18n="update.chart">Longitudinal State Assimilation &amp; Re-Forecast (AFP · ng/mL)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-i18n="update.chart.sub">Comparing prior prediction from t₀ against newly revealed follow-up observation at t₁</p>
             </div>
             <div class="flex items-center gap-gutter-lg font-label text-label-sm text-light-on-surface-variant">
               <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-historical-zinc inline-block"></span>Historical</span>
@@ -206,77 +466,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <span class="inline-flex items-center gap-gutter-xs"><span class="w-4 h-0.5 bg-medical-red inline-block"></span>Updated Prediction</span>
             </div>
           </header>
-
-          <svg viewBox="0 0 980 310" class="w-full h-[310px]" aria-label="Digital twin observation update chart">
-            <rect x="610" y="18" width="340" height="248" fill="#FAFAFA"></rect>
-            <g stroke="#E5E5E5" stroke-width="1">
-              <line x1="60" y1="36" x2="950" y2="36"></line>
-              <line x1="60" y1="93" x2="950" y2="93"></line>
-              <line x1="60" y1="150" x2="950" y2="150"></line>
-              <line x1="60" y1="207" x2="950" y2="207"></line>
-              <line x1="60" y1="264" x2="950" y2="264"></line>
-            </g>
-            <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="end">
-              <text x="52" y="40">350</text>
-              <text x="52" y="97">260</text>
-              <text x="52" y="154">175</text>
-              <text x="52" y="211">90</text>
-              <text x="52" y="268">0</text>
-            </g>
-
-            <!-- Updated Predictive Band -->
-            <polygon id="updated-band" points="610,162 723,144 836,126 950,108 950,192 836,192 723,184 610,162" fill="#D92D35" fill-opacity="0.12"></polygon>
-
-            <!-- Original Historical Line -->
-            <polyline points="80,232 190,224 300,236 410,198 510,148" fill="none" stroke="#A1A1AA" stroke-width="2.2"></polyline>
-            <g fill="#FFFFFF" stroke="#A1A1AA" stroke-width="2">
-              <circle cx="80" cy="232" r="3.5"></circle><circle cx="190" cy="224" r="3.5"></circle><circle cx="300" cy="236" r="3.5"></circle><circle cx="410" cy="198" r="3.5"></circle><circle cx="510" cy="148" r="3.5"></circle>
-            </g>
-
-            <!-- Original Prediction Dashed Line from t0 (510, 148) -->
-            <polyline points="510,148 610,138 723,128 836,118 950,108" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="5 4"></polyline>
-            <text x="945" y="98" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior Pred (t₀)</text>
-
-            <!-- Prior Origin Marker t0 -->
-            <line x1="510" y1="18" x2="510" y2="264" stroke="#A3A3A3" stroke-width="1" stroke-dasharray="3 3"></line>
-            <text x="504" y="30" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior t₀</text>
-
-            <!-- Newly Updated Prediction Origin Marker t1 -->
-            <line id="origin-t1-line" x1="610" y1="18" x2="610" y2="264" stroke="#D92D35" stroke-width="1.5" stroke-dasharray="4 3"></line>
-            <text id="origin-t1-text" x="618" y="30" fill="#D92D35" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">UPDATED ORIGIN t₁ · 2025-12-14</text>
-
-            <!-- Newly Revealed Observation Marker at t1 -->
-            <line x1="610" y1="138" x2="610" y2="162" stroke="#171717" stroke-width="1.2"></line>
-            <circle id="new-obs-dot" cx="610" cy="162" r="6" fill="#171717" stroke="#FFFFFF" stroke-width="1.5"></circle>
-            <text id="new-obs-label" x="602" y="180" text-anchor="end" fill="#171717" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">New Obs: 171.4</text>
-
-            <!-- Updated Future Prediction Line (#D92D35) -->
-            <polyline id="updated-pred-line" points="610,162 723,164 836,159 950,150" fill="none" stroke="#D92D35" stroke-width="2.6"></polyline>
-            <g fill="#FFFFFF" stroke="#D92D35" stroke-width="2">
-              <circle cx="723" cy="164" r="3.5"></circle><circle cx="836" cy="159" r="3.5"></circle><circle cx="950" cy="150" r="4" fill="#D92D35"></circle>
-            </g>
-
-            <!-- X-Axis -->
-            <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="middle">
-              <text x="80" y="286">2024-03</text>
-              <text x="300" y="286">2025-02</text>
-              <text x="510" y="286">t₀ (11-14)</text>
-              <text x="610" y="286" fill="#D92D35" font-weight="600">t₁ (12-14)</text>
-              <text x="723" y="286">+30d</text>
-              <text x="836" y="286">+60d</text>
-              <text x="950" y="286">+90d</text>
-            </g>
-          </svg>
+          <div class="w-full" data-chart-host="demo"></div>
         </section>
 
-        <!-- Right: Feedback Loop & Observed-vs-Predicted Residuals (4 cols) -->
         <section class="col-span-4 bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
           <header class="border-b border-light-outline-variant pb-gutter-sm">
             <h2 class="font-title text-title-sm text-light-on-surface">Continuous Assimilation Loop</h2>
             <p class="font-body text-body-sm text-light-on-surface-variant">Real-time state correction without weight retraining</p>
           </header>
 
-          <!-- Compact Feedback Loop Visualization -->
           <div class="grid grid-cols-4 gap-gutter-xs items-center text-center bg-light-surface p-gutter-md rounded border border-light-outline-variant">
             <div class="p-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
               <span class="font-label text-label-sm text-light-on-surface block">Observe</span>
@@ -296,9 +494,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </div>
 
-          <!-- Observed vs Predicted Differences at Matched Timestamp t1 -->
           <div class="flex flex-col gap-gutter-xs flex-1">
-            <span class="font-label text-label-sm text-light-on-surface">Observed vs. Prior Predicted (Matched t₁: 2025-12-14)</span>
+            <span class="font-label text-label-sm text-light-on-surface" id="demo-table-caption">Observed vs. Prior Predicted (Matched t₁: 2025-12-14)</span>
             <div class="border border-light-outline-variant rounded divide-y divide-light-outline-variant font-mono text-mono-sm tabular-nums">
               <div class="grid grid-cols-4 px-gutter-md py-gutter-xs bg-light-surface text-light-on-surface-variant font-label text-label-sm">
                 <span>Feature</span><span>Prior</span><span>Observed</span><span>Delta</span>
@@ -323,11 +520,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="text-medical-red font-medium" id="state-shift-norm">0.84 units</span>
           </footer>
         </section>
-
       </div>
 
-      <!-- Side-by-Side Latent State Comparison: Before Update vs After Update -->
-      <section class="grid grid-cols-2 gap-gutter-lg">
+      <section class="grid grid-cols-2 gap-gutter-lg mwm-demo-only">
         <article class="bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
           <header class="flex items-baseline justify-between">
             <div class="flex items-baseline gap-gutter-sm">
@@ -353,21 +548,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     </main>
 
-    <!-- Minimal Bottom Status Bar (32px) -->
+    <!-- Shared chart SVG template (cloned into hosts) -->
+    <template id="chart-svg-template">
+      <svg viewBox="0 0 980 310" class="w-full h-[200px] mwm-viz-svg" aria-label="Marker assimilation chart">
+        <rect x="610" y="18" width="340" height="248" fill="#FAFAFA"></rect>
+        <g stroke="#E5E5E5" stroke-width="1">
+          <line x1="60" y1="36" x2="950" y2="36"></line>
+          <line x1="60" y1="93" x2="950" y2="93"></line>
+          <line x1="60" y1="150" x2="950" y2="150"></line>
+          <line x1="60" y1="207" x2="950" y2="207"></line>
+          <line x1="60" y1="264" x2="950" y2="264"></line>
+        </g>
+        <g data-el="y-ticks" fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="end">
+          <text x="52" y="40">350</text>
+          <text x="52" y="97">260</text>
+          <text x="52" y="154">175</text>
+          <text x="52" y="211">90</text>
+          <text x="52" y="268">0</text>
+        </g>
+        <polygon data-el="updated-band" points="610,162 723,144 836,126 950,108 950,192 836,192 723,184 610,162" fill="#D92D35" fill-opacity="0.12"></polygon>
+        <polyline data-el="hist-line" points="80,232 190,224 300,236 410,198 510,148" fill="none" stroke="#A1A1AA" stroke-width="2.2"></polyline>
+        <g data-el="hist-dots" fill="#FFFFFF" stroke="#A1A1AA" stroke-width="2">
+          <circle cx="80" cy="232" r="3.5"></circle><circle cx="190" cy="224" r="3.5"></circle><circle cx="300" cy="236" r="3.5"></circle><circle cx="410" cy="198" r="3.5"></circle><circle cx="510" cy="148" r="3.5"></circle>
+        </g>
+        <polyline data-el="prior-line" points="510,148 610,138 723,128 836,118 950,108" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-dasharray="5 4"></polyline>
+        <text data-el="prior-label" x="945" y="98" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior Pred (t₀)</text>
+        <line x1="510" y1="18" x2="510" y2="264" stroke="#A3A3A3" stroke-width="1" stroke-dasharray="3 3"></line>
+        <text x="504" y="30" text-anchor="end" fill="#707070" font-family="Source Code Pro, monospace" font-size="10">Prior t₀</text>
+        <line data-el="origin-t1-line" x1="610" y1="18" x2="610" y2="264" stroke="#D92D35" stroke-width="1.5" stroke-dasharray="4 3"></line>
+        <text data-el="origin-t1-text" x="618" y="30" fill="#D92D35" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">UPDATED ORIGIN t₁ · 2025-12-14</text>
+        <line data-el="obs-stem" x1="610" y1="138" x2="610" y2="162" stroke="#171717" stroke-width="1.2"></line>
+        <circle data-el="new-obs-dot" cx="610" cy="162" r="6" fill="#171717" stroke="#FFFFFF" stroke-width="1.5"></circle>
+        <text data-el="new-obs-label" x="602" y="180" text-anchor="end" fill="#171717" font-family="Source Code Pro, monospace" font-size="10" font-weight="600">New Obs: 171.4</text>
+        <polyline data-el="updated-pred-line" points="610,162 723,164 836,159 950,150" fill="none" stroke="#D92D35" stroke-width="2.6"></polyline>
+        <g fill="#FFFFFF" stroke="#D92D35" stroke-width="2" data-el="updated-dots">
+          <circle cx="723" cy="164" r="3.5"></circle><circle cx="836" cy="159" r="3.5"></circle><circle cx="950" cy="150" r="4" fill="#D92D35"></circle>
+        </g>
+        <g fill="#707070" font-family="Source Code Pro, monospace" font-size="10" text-anchor="middle">
+          <text x="80" y="286">2024-03</text>
+          <text x="300" y="286">2025-02</text>
+          <text x="510" y="286">t₀ (11-14)</text>
+          <text data-el="x-t1" x="610" y="286" fill="#D92D35" font-weight="600">t₁ (12-14)</text>
+          <text x="723" y="286">+30d</text>
+          <text x="836" y="286">+60d</text>
+          <text x="950" y="286">+90d</text>
+        </g>
+      </svg>
+    </template>
+
     <footer class="h-8 bg-light-surface-container border-t border-light-outline-variant px-gutter-xl flex items-center justify-between shrink-0 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
       <div class="flex items-center gap-gutter-lg">
         <span class="inline-flex items-center gap-gutter-xs text-light-on-surface">
           <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface inline-block"></span>
-          Model Connected · MWM-1.0
+          <span class="mwm-clinical-only">工作台已连接 · MWM-1.0</span>
+          <span class="mwm-demo-only">Model Connected · MWM-1.0</span>
         </span>
         <span id="status-obs-time">Observation Time: 2025-12-14 (t₁)</span>
         <span>Simulation Horizon: +90d (2026-03-14)</span>
       </div>
+      <span class="mwm-clinical-only text-light-on-surface-variant">研究用演示数据 · 非真实患者</span>
     </footer>
 
   </div>
 
-  <!-- Minimal Floating Presentation Controller -->
   <div id="presentation-controller" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-light-surface-container border border-light-outline-variant rounded-md px-gutter-lg py-gutter-sm flex items-center gap-gutter-lg shadow-sm">
     <div class="flex items-center gap-gutter-xs">
       <button type="button" onclick="prevScene()" aria-label="Previous scene" class="w-7 h-7 inline-flex items-center justify-center rounded border border-light-outline-variant hover:bg-light-surface">
@@ -398,58 +641,470 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script>
+    const WORKSPACE_KEY = "mwm-ce-workspace"
+    const OBS_STEPS = {
+      1: {
+        date: "2025-12-14",
+        nextVisit: "2026-01-13",
+        tLabel: "t₁",
+        nav: "Updated Origin t₁: 2025-12-14",
+        status: "Observation Time: 2025-12-14 (t₁)",
+        originText: "UPDATED ORIGIN t₁ · 2025-12-14",
+        // legacy demo fields (AFP)
+        obsLabel: "New Obs: 171.4",
+        predPoints: "610,162 723,164 836,159 950,150",
+        bandPoints: "610,162 723,144 836,126 950,108 950,192 836,192 723,184 610,162",
+        labs: {
+          afp: ["186.2", "171.4", "-27.0"],
+          pivka: ["412.0", "396.2", "-51.8"],
+          alt: ["42", "38", "-7"],
+          ast: ["48", "44", "-7"],
+          alb: ["38.2", "38.7", "+0.6"],
+          bili: ["19.4", "18.9", "-1.2"],
+          inr: ["1.08", "1.06", "-0.04"],
+          plt: ["138", "142", "+4"],
+          cr: ["78", "76", "-4"],
+          tumor: ["3.2", "3.2", "-0.2"],
+        },
+        fc: { d30: ["176.1", "-12.1"], d60: ["168.4", "-8.0"], d90: ["159.2", "-4.8"] },
+        charts: {
+          afp: {
+            title: "AFP 纵向同化 · ng/mL",
+            yTicks: ["350", "260", "175", "90", "0"],
+            hist: "80,232 190,224 300,236 410,198 510,148",
+            histDots: [[80, 232], [190, 224], [300, 236], [410, 198], [510, 148]],
+            prior: "510,148 610,138 723,128 836,118 950,108",
+            priorLabelY: 98,
+            obsY: 162,
+            priorAtObsY: 138,
+            obsLabel: "新观测: 171.4",
+            pred: "610,162 723,164 836,159 950,150",
+            band: "610,162 723,144 836,126 950,108 950,192 836,192 723,184 610,162",
+            updDots: [[723, 164], [836, 159], [950, 150]],
+            fc: {
+              d30: ["188.2", "176.1", "-12.1", "下次随访窗口"],
+              d60: ["176.4", "168.4", "-8.0", "中期趋势"],
+              d90: ["164.0", "159.2", "-4.8", "90天展望"],
+            },
+          },
+          pivka: {
+            title: "PIVKA-II 纵向同化 · mAU/mL",
+            yTicks: ["800", "600", "400", "200", "0"],
+            hist: "80,184 190,176 300,167 410,156 510,147",
+            histDots: [[80, 184], [190, 176], [300, 167], [410, 156], [510, 147]],
+            prior: "510,147 610,136 723,130 836,124 950,119",
+            priorLabelY: 110,
+            obsY: 151,
+            priorAtObsY: 136,
+            obsLabel: "新观测: 396.2",
+            pred: "610,151 723,156 836,160 950,164",
+            band: "610,151 723,142 836,138 950,134 950,184 836,182 723,174 610,151",
+            updDots: [[723, 156], [836, 160], [950, 164]],
+            fc: {
+              d30: ["470", "380", "-90", "下次随访窗口"],
+              d60: ["490", "365", "-125", "中期趋势"],
+              d90: ["510", "350", "-160", "90天展望"],
+            },
+          },
+        },
+        kpi: {
+          afp: "171.4", afpS: "Δ预测 -27.0 · 参考 ≤20",
+          pivka: "396.2", pivkaS: "Δ预测 -51.8 · 参考 ≤40",
+          liver: "38.7 / 18.9",
+          tumor: "3.2 cm × 2",
+          risk: "中危 → 中低", riskS: "90天进展概率 18%→14%",
+          fu: "30 天", fuS: "计划 2026-01-13 · 门诊+检验",
+        },
+        alerts: [
+          "AFP 171.4 仍高于参考上限（≤20），虽低于预测。",
+          "PIVKA-II 396.2 持续在参考上限外，建议同步影像。",
+          "肝功与凝血总体稳定，Child-Pugh A5 维持。",
+        ],
+        norm: "0.84",
+        matrixPhase: 1.65,
+        matrixMeta: "2025-12-14 · ‖z‖₂ = 11.12",
+        risk: "AFP / PIVKA-II <em>低于</em>原预测，短期标志物走势向好。",
+        watch: "标志物仍超参考；按 HCC 路径继续监测。",
+        followup: "建议 <em>30 天</em>复查 AFP+PIVKA-II；必要时影像。",
+        orders: "续恩替卡韦；预约增强 MRI；营养门诊评估。",
+        assim: "已同化 t₁ · 预测轨迹已重估",
+        hisCur: "随访抽血 · 已入模 t₁",
+        visitCurM: "t₁ 随访入模",
+        btnClinical: "导入检验（t₂）",
+      },
+      2: {
+        date: "2026-01-13",
+        nextVisit: "2026-02-12",
+        tLabel: "t₂",
+        nav: "Updated Origin t₂: 2026-01-13",
+        status: "Observation Time: 2026-01-13 (t₂)",
+        originText: "UPDATED ORIGIN t₂ · 2026-01-13",
+        obsLabel: "New Obs: 164.8",
+        predPoints: "610,162 723,172 836,174 950,170",
+        bandPoints: "610,162 723,154 836,148 950,140 950,200 836,198 723,190 610,162",
+        labs: {
+          afp: ["171.4", "164.8", "-33.6"],
+          pivka: ["396.2", "372.0", "-76.0"],
+          alt: ["38", "36", "-9"],
+          ast: ["44", "41", "-10"],
+          alb: ["38.7", "39.1", "+1.0"],
+          bili: ["18.9", "18.2", "-1.9"],
+          inr: ["1.06", "1.05", "-0.05"],
+          plt: ["142", "148", "+10"],
+          cr: ["76", "75", "-5"],
+          tumor: ["3.2", "3.1", "-0.3"],
+        },
+        fc: { d30: ["170.2", "-18.0"], d60: ["165.0", "-11.4"], d90: ["158.0", "-6.0"] },
+        charts: {
+          afp: {
+            title: "AFP 纵向同化 · ng/mL",
+            yTicks: ["350", "260", "175", "90", "0"],
+            hist: "80,232 190,224 300,236 410,198 510,148",
+            histDots: [[80, 232], [190, 224], [300, 236], [410, 198], [510, 148]],
+            prior: "510,148 610,138 723,128 836,118 950,108",
+            priorLabelY: 98,
+            obsY: 168,
+            priorAtObsY: 138,
+            obsLabel: "新观测: 164.8",
+            pred: "610,168 723,172 836,174 950,170",
+            band: "610,168 723,154 836,148 950,140 950,200 836,198 723,190 610,168",
+            updDots: [[723, 172], [836, 174], [950, 170]],
+            fc: {
+              d30: ["188.2", "170.2", "-18.0", "下次随访窗口"],
+              d60: ["176.4", "165.0", "-11.4", "中期趋势"],
+              d90: ["164.0", "158.0", "-6.0", "90天展望"],
+            },
+          },
+          pivka: {
+            title: "PIVKA-II 纵向同化 · mAU/mL",
+            yTicks: ["800", "600", "400", "200", "0"],
+            hist: "80,184 190,176 300,167 410,156 510,147",
+            histDots: [[80, 184], [190, 176], [300, 167], [410, 156], [510, 147]],
+            prior: "510,147 610,136 723,130 836,124 950,119",
+            priorLabelY: 110,
+            obsY: 158,
+            priorAtObsY: 136,
+            obsLabel: "新观测: 372.0",
+            pred: "610,158 723,162 836,166 950,170",
+            band: "610,158 723,148 836,144 950,140 950,190 836,188 723,180 610,158",
+            updDots: [[723, 162], [836, 166], [950, 170]],
+            fc: {
+              d30: ["470", "360", "-110", "下次随访窗口"],
+              d60: ["490", "348", "-142", "中期趋势"],
+              d90: ["510", "336", "-174", "90天展望"],
+            },
+          },
+        },
+        kpi: {
+          afp: "164.8", afpS: "Δ预测 -33.6 · 参考 ≤20",
+          pivka: "372.0", pivkaS: "Δ预测 -76.0 · 参考 ≤40",
+          liver: "39.1 / 18.2",
+          tumor: "3.1 cm × 2",
+          risk: "中低 → 偏低", riskS: "90天进展概率 14%→11%",
+          fu: "30 天", fuS: "计划 2026-02-12 · 门诊+检验",
+        },
+        alerts: [
+          "AFP 164.8 仍高于参考上限，但连续两次低于预测。",
+          "PIVKA-II 372.0 下降但仍超参考，建议 2 周内影像复核。",
+          "肝储备稳定；可维持当前随访间隔。",
+        ],
+        norm: "0.96",
+        matrixPhase: 2.05,
+        matrixMeta: "2026-01-13 · ‖z‖₂ = 10.89",
+        risk: "相对 t₀ 预测偏差进一步扩大（向下），已下调后续 AFP 轨迹。",
+        watch: "标志物仍超参考；与末次 TACE 后随访节奏对齐。",
+        followup: "维持 <em>30 天</em>复诊；若影像进展则缩短至 14 天。",
+        orders: "续恩替卡韦；完成 MRI；必要时多学科讨论。",
+        assim: "已同化 t₂ · 数字孪生状态已更新",
+        hisCur: "随访抽血 · 已入模 t₂",
+        visitCurM: "t₂ 随访入模",
+        btnClinical: "回退至 t₁",
+      },
+    }
+
+    let obsStep = 1
+    let assimMarker = "afp"
+
     function fillMatrix(elId, phaseShift) {
-      const container = document.getElementById(elId);
-      if (!container) return;
-      container.innerHTML = '';
+      const container = document.getElementById(elId)
+      if (!container) return
+      container.innerHTML = ""
       for (let i = 0; i < 128; i++) {
-        const val = Math.sin(i * 0.41 + phaseShift) * Math.cos(i * 0.17 - phaseShift * 0.4);
-        const cell = document.createElement('div');
-        cell.className = 'h-3 rounded-[2px] border border-light-outline-variant';
+        const val = Math.sin(i * 0.41 + phaseShift) * Math.cos(i * 0.17 - phaseShift * 0.4)
+        const cell = document.createElement("div")
+        cell.className = "h-3 rounded-[2px] border border-light-outline-variant"
         if (val > 0.45) {
-          cell.style.backgroundColor = '#D92D35';
-          cell.style.opacity = (0.55 + (val - 0.45) * 0.8).toFixed(2);
+          cell.style.backgroundColor = "#D92D35"
+          cell.style.opacity = (0.55 + (val - 0.45) * 0.8).toFixed(2)
         } else if (val > 0.0) {
-          cell.style.backgroundColor = '#A1A1AA';
-          cell.style.opacity = (0.35 + val * 0.9).toFixed(2);
+          cell.style.backgroundColor = "#A1A1AA"
+          cell.style.opacity = (0.35 + val * 0.9).toFixed(2)
         } else {
-          cell.style.backgroundColor = '#F5F5F7';
+          cell.style.backgroundColor = "#F5F5F7"
         }
-        container.appendChild(cell);
+        container.appendChild(cell)
       }
     }
 
-    fillMatrix('matrix-before', 1.2);
-    fillMatrix('matrix-after', 1.65);
+    function mountCharts() {
+      const tpl = document.getElementById("chart-svg-template")
+      document.querySelectorAll("[data-chart-host]").forEach((host) => {
+        host.innerHTML = ""
+        host.appendChild(tpl.content.cloneNode(true))
+      })
+    }
 
-    let obsStep = 1;
+    function setText(id, value) {
+      const el = document.getElementById(id)
+      if (el) el.textContent = value
+    }
+
+    function setHtml(id, value) {
+      const el = document.getElementById(id)
+      if (el) el.innerHTML = value
+    }
+
+    function paintChartSvg(svg, pack, meta) {
+      if (!svg || !pack) return
+      const setPts = (sel, pts) => {
+        const el = svg.querySelector(sel)
+        if (el && pts) el.setAttribute("points", pts)
+      }
+      const ticks = svg.querySelectorAll("[data-el='y-ticks'] text")
+      ;(pack.yTicks || []).forEach((t, i) => {
+        if (ticks[i]) ticks[i].textContent = t
+      })
+      setPts('[data-el="hist-line"]', pack.hist)
+      setPts('[data-el="prior-line"]', pack.prior)
+      setPts('[data-el="updated-pred-line"]', pack.pred)
+      setPts('[data-el="updated-band"]', pack.band)
+
+      const histDots = svg.querySelector("[data-el='hist-dots']")
+      if (histDots && pack.histDots) {
+        histDots.innerHTML = pack.histDots
+          .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5"></circle>`)
+          .join("")
+      }
+      const updDots = svg.querySelector("[data-el='updated-dots']")
+      if (updDots && pack.updDots) {
+        updDots.innerHTML = pack.updDots
+          .map(([x, y], i) => {
+            const end = i === pack.updDots.length - 1
+            return end
+              ? `<circle cx="${x}" cy="${y}" r="4" fill="#D92D35"></circle>`
+              : `<circle cx="${x}" cy="${y}" r="3.5"></circle>`
+          })
+          .join("")
+      }
+
+      const priorLabel = svg.querySelector('[data-el="prior-label"]')
+      if (priorLabel && pack.priorLabelY != null) {
+        priorLabel.setAttribute("y", String(pack.priorLabelY))
+      }
+
+      const obsDot = svg.querySelector('[data-el="new-obs-dot"]')
+      if (obsDot && pack.obsY != null) obsDot.setAttribute("cy", String(pack.obsY))
+      const obsLabel = svg.querySelector('[data-el="new-obs-label"]')
+      if (obsLabel) {
+        obsLabel.textContent = pack.obsLabel || ""
+        if (pack.obsY != null) obsLabel.setAttribute("y", String(pack.obsY + 18))
+      }
+      const stem = svg.querySelector('[data-el="obs-stem"]')
+      if (stem && pack.obsY != null && pack.priorAtObsY != null) {
+        stem.setAttribute("y1", String(Math.min(pack.priorAtObsY, pack.obsY)))
+        stem.setAttribute("y2", String(Math.max(pack.priorAtObsY, pack.obsY)))
+      }
+      const origin = svg.querySelector('[data-el="origin-t1-text"]')
+      if (origin && meta?.originText) origin.textContent = meta.originText
+      const xT1 = svg.querySelector('[data-el="x-t1"]')
+      if (xT1 && meta?.tLabel && meta?.date) {
+        const md = String(meta.date).slice(5) // MM-DD
+        xT1.textContent = `${meta.tLabel} (${md})`
+      }
+    }
+
+    function applyAssimMarker(marker) {
+      const s = OBS_STEPS[obsStep]
+      if (!s?.charts) return
+      const key = marker === "pivka" ? "pivka" : "afp"
+      assimMarker = key
+      const pack = s.charts[key]
+      if (!pack) return
+
+      setText("assim-chart-title", pack.title)
+      document.querySelectorAll(".mwm-marker-toggle [data-marker]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-marker") === key)
+      })
+
+      // Clinical host only — demo stays on AFP narrative geometry
+      document
+        .querySelectorAll('[data-chart-host="clinical"] svg')
+        .forEach((svg) =>
+          paintChartSvg(svg, pack, {
+            originText: s.originText,
+            tLabel: s.tLabel,
+            date: s.date,
+          }),
+        )
+
+      const fc = pack.fc
+      if (fc) {
+        ;["30", "60", "90"].forEach((d) => {
+          const row = fc[`d${d}`]
+          if (!row) return
+          setText(`fc-${d}p`, row[0])
+          setText(`fc-${d}`, row[1])
+          setText(`fc-${d}d`, row[2])
+          setText(`fc-${d}n`, row[3])
+        })
+      }
+    }
+
+    function setAssimMarker(marker) {
+      applyAssimMarker(marker)
+    }
+
+    function applyObs(step) {
+      const s = OBS_STEPS[step]
+      if (!s) return
+      obsStep = step
+
+      setText("nav-origin-label", s.nav)
+      setText("status-obs-time", s.status)
+      setText("chart-visit-date", s.date)
+      setText("chart-next-visit", s.nextVisit)
+      setText("lab-matched-label", `对照预测时点 ${s.tLabel} · ${s.date}`)
+      setText("demo-table-caption", `Observed vs. Prior Predicted (Matched ${s.tLabel}: ${s.date})`)
+      setText("visit-node-cur-d", s.date)
+      setText("visit-node-cur-m", s.visitCurM)
+      setText("his-row-cur", s.hisCur)
+
+      Object.keys(s.labs).forEach((k) => {
+        const [prev, cur, delta] = s.labs[k]
+        setText(`lab-prev-${k}`, prev)
+        setText(`lab-${k}`, cur)
+        setText(`lab-delta-${k}`, delta)
+      })
+
+      // demo residual table (legacy ids)
+      setText("obs-afp", s.labs.afp[1])
+      setText("delta-afp", s.labs.afp[2])
+      setText("obs-pivka", s.labs.pivka[1])
+      setText("delta-pivka", s.labs.pivka[2])
+      setText("obs-alb", s.labs.alb[1])
+      setText("delta-alb", s.labs.alb[2])
+      setText("obs-bili", s.labs.bili[1])
+      setText("delta-bili", s.labs.bili[2])
+
+      setText("kpi-afp", s.kpi.afp)
+      setText("kpi-afp-s", s.kpi.afpS)
+      setText("kpi-pivka", s.kpi.pivka)
+      setText("kpi-pivka-s", s.kpi.pivkaS)
+      setText("kpi-liver", s.kpi.liver)
+      setText("kpi-tumor", s.kpi.tumor)
+      setText("kpi-risk", s.kpi.risk)
+      setText("kpi-risk-s", s.kpi.riskS)
+      setText("kpi-fu", s.kpi.fu)
+      setText("kpi-fu-s", s.kpi.fuS)
+
+      setText("alert-1", s.alerts[0])
+      setText("alert-2", s.alerts[1])
+      setText("alert-3", s.alerts[2])
+
+      setText("state-shift-norm", `${s.norm} units`)
+      setText("state-shift-norm-clinical", s.norm)
+      setHtml("conclude-risk", s.risk)
+      setText("conclude-watch", s.watch)
+      setHtml("conclude-followup", s.followup)
+      setText("conclude-orders", s.orders)
+      setText("conclude-assim", s.assim)
+
+      const revealClinical = document.getElementById("reveal-btn-text")
+      if (revealClinical) revealClinical.textContent = s.btnClinical
+
+      // Demo hosts: always AFP legacy geometry
+      document.querySelectorAll('[data-chart-host="demo"] svg').forEach((svg) => {
+        const line = svg.querySelector('[data-el="updated-pred-line"]')
+        const band = svg.querySelector('[data-el="updated-band"]')
+        const label = svg.querySelector('[data-el="new-obs-label"]')
+        const origin = svg.querySelector('[data-el="origin-t1-text"]')
+        if (line) line.setAttribute("points", s.predPoints)
+        if (band) band.setAttribute("points", s.bandPoints)
+        if (label) label.textContent = s.obsLabel
+        if (origin) origin.textContent = s.originText
+      })
+
+      applyAssimMarker(assimMarker)
+
+      fillMatrix("matrix-before", 1.2)
+      fillMatrix("matrix-after", s.matrixPhase)
+      setText("matrix-after-meta", s.matrixMeta)
+    }
+
     function revealNextObservation() {
-      obsStep = obsStep === 1 ? 2 : 1;
-      if (obsStep === 2) {
-        fillMatrix('matrix-after', 2.05);
-        document.getElementById('matrix-after-meta').textContent = '2026-01-13 · ‖z‖₂ = 10.89';
-        document.getElementById('nav-origin-label').textContent = 'Updated Origin t₂: 2026-01-13';
-        document.getElementById('status-obs-time').textContent = 'Observation Time: 2026-01-13 (t₂)';
-        document.getElementById('obs-afp').textContent = '164.8';
-        document.getElementById('delta-afp').textContent = '-33.6';
-        document.getElementById('state-shift-norm').textContent = '0.96 units';
-        document.getElementById('updated-pred-line').setAttribute('points', '610,162 723,172 836,174 950,170');
-      } else {
-        fillMatrix('matrix-after', 1.65);
-        document.getElementById('matrix-after-meta').textContent = '2025-12-14 · ‖z‖₂ = 11.12';
-        document.getElementById('nav-origin-label').textContent = 'Updated Origin t₁: 2025-12-14';
-        document.getElementById('status-obs-time').textContent = 'Observation Time: 2025-12-14 (t₁)';
-        document.getElementById('obs-afp').textContent = '171.4';
-        document.getElementById('delta-afp').textContent = '-27.0';
-        document.getElementById('state-shift-norm').textContent = '0.84 units';
-        document.getElementById('updated-pred-line').setAttribute('points', '610,162 723,164 836,159 950,150');
+      applyObs(obsStep === 1 ? 2 : 1)
+    }
+
+    function resetObservation() {
+      applyObs(1)
+    }
+
+    function isPresentationActive() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem("mwm-ce-presentation") || "null")
+        return !!(s && s.active)
+      } catch {
+        return false
       }
     }
 
+    function preferredWorkspace() {
+      const fromUrl = new URLSearchParams(location.search).get("ws")
+      if (fromUrl === "demo" || fromUrl === "clinical") {
+        localStorage.setItem(WORKSPACE_KEY, fromUrl)
+        return fromUrl
+      }
+      const stored = localStorage.getItem(WORKSPACE_KEY)
+      if (stored === "demo" || stored === "clinical") return stored
+      return "clinical"
+    }
+
+    function applyWorkspace(mode) {
+      const shell = document.getElementById("app-shell")
+      if (!shell) return
+      shell.dataset.workspace = mode
+      const c = document.getElementById("btn-ws-clinical")
+      const d = document.getElementById("btn-ws-demo")
+      if (c) c.dataset.active = String(mode === "clinical")
+      if (d) d.dataset.active = String(mode === "demo")
+    }
+
+    function setWorkspaceMode(mode) {
+      if (mode !== "clinical" && mode !== "demo") return
+      localStorage.setItem(WORKSPACE_KEY, mode)
+      applyWorkspace(mode)
+    }
+
+    function syncWorkspaceWithPresentation() {
+      if (isPresentationActive()) applyWorkspace("demo")
+      else applyWorkspace(preferredWorkspace())
+    }
+
+    mountCharts()
+    applyObs(1)
+    syncWorkspaceWithPresentation()
+    setInterval(syncWorkspaceWithPresentation, 800)
+
+    window.revealNextObservation = revealNextObservation
+    window.resetObservation = resetObservation
+    window.setWorkspaceMode = setWorkspaceMode
+    window.setAssimMarker = setAssimMarker
   </script>
 
   <script src="../i18n/locales.js"></script>
   <script src="../i18n/i18n.js"></script>
+  <script src="../i18n/clinical-data.js"></script>
+  <script src="../i18n/clinical-chrome.js"></script>
   <script src="../i18n/presentation.js"></script>
   <script src="../i18n/chart-animate.js"></script>
 

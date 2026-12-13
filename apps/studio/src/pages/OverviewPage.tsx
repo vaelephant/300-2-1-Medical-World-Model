@@ -155,7 +155,7 @@ export default function OverviewPage() {
           </h2>
 
           <Link
-            to="/training"
+            to="/studio/training"
             className="flex items-center gap-1 text-xs muted"
           >
             Training Center

@@ -9,6 +9,7 @@ import {
   Database,
   HeartPulse,
   Hospital,
+  MonitorPlay,
   Waypoints,
   Menu,
   Users,
@@ -24,12 +25,12 @@ const navigation = [
     items: [
       {
         name: "Overview",
-        path: "/",
+        path: "/studio",
         icon: LayoutDashboard,
       },
       {
         name: "Patient Course",
-        path: "/patients",
+        path: "/studio/patients",
         icon: Users,
       },
     ],
@@ -37,27 +38,32 @@ const navigation = [
   {
     title: "DATA LAB",
     items: [
-      { name: "Feature Engineering", path: "/features", icon: Database },
-      { name: "Hospital Data", path: "/hospital-data", icon: Hospital },
+      { name: "Feature Engineering", path: "/studio/features", icon: Database },
+      { name: "Hospital Data", path: "/studio/hospital-data", icon: Hospital },
     ],
   },
   {
     title: "MODEL LAB",
     items: [
-      { name: "Algorithm Lab", path: "/algorithms", icon: Workflow },
-      { name: "Training Center", path: "/training", icon: Activity },
-      { name: "Evaluation", path: "/evaluation", icon: ChartNoAxesCombined },
-      { name: "Benchmark Center", path: "/benchmark", icon: ChartColumn },
+      { name: "Algorithm Lab", path: "/studio/algorithms", icon: Workflow },
+      { name: "Training Center", path: "/studio/training", icon: Activity },
+      { name: "Evaluation", path: "/studio/evaluation", icon: ChartNoAxesCombined },
+      { name: "Benchmark Center", path: "/studio/benchmark", icon: ChartColumn },
     ],
   },
   {
     title: "SIMULATION",
     items: [
-      { name: "Simulation Lab", path: "/simulation", icon: Waypoints },
+      { name: "Simulation Lab", path: "/studio/simulation", icon: Waypoints },
+      {
+        name: "全病程随访",
+        path: "/",
+        icon: HeartPulse,
+      },
       {
         name: "Clinical Experience",
         path: "/clinical-experience",
-        icon: HeartPulse,
+        icon: MonitorPlay,
       },
     ],
   },
@@ -100,7 +106,7 @@ export default function Layout() {
                 <NavLink
                   key={item.path}
                   to={item.path}
-                  end={item.path === "/"}
+                  end={item.path === "/studio" || item.path === "/"}
                   title={item.name}
                   className={({ isActive }) =>
                     `mb-1 flex items-center gap-3 rounded px-3 py-2.5 text-sm ${

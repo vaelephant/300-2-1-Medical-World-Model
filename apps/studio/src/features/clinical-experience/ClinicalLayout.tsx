@@ -66,7 +66,7 @@ export default function ClinicalLayout({ children }: Props) {
             </span>
             <span className="ce-badge">MOCK DEMO</span>
             {!presentationMode && (
-              <Link to="/" className="ce-btn">
+              <Link to="/studio" className="ce-btn">
                 Studio
               </Link>
             )}

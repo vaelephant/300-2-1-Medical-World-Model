@@ -81,7 +81,7 @@ function reportsPath(
   if (ids.length === 1) params.set("report", ids[0])
   if (ids.length > 1) params.set("reports", ids.join(","))
   if (comparisonId) params.set("comparison", comparisonId)
-  return `/benchmark?${params.toString()}`
+  return `/studio/benchmark?${params.toString()}`
 }
 
 function jobLabel(job: Job) {

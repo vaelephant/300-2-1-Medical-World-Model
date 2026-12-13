@@ -235,6 +235,22 @@ window.MWM_I18N_STRINGS = {
     en: "Observe → Update → Predict → Follow-up",
     zh: "观测 → 更新 → 预测 → 随访",
   },
+  "update.clinical.title": {
+    en: "Follow-up Update · Prediction Review",
+    zh: "随访更新 · 预测对照",
+  },
+  "update.clinical.subtitle": {
+    en: "Deviation vs prior forecast, and updated revisit guidance",
+    zh: "本次检验相对上次预测的偏差，与更新后的复诊建议",
+  },
+  "update.clinical.import": {
+    en: "Confirm import of this follow-up lab panel",
+    zh: "确认导入本次随访检验",
+  },
+  "update.clinical.undo": {
+    en: "Undo assimilation",
+    zh: "撤销本次入模",
+  },
 
   // —— Presentation controller ——
   "pres.journey": { en: "Patient Journey (10s)", zh: "患者全病程（10秒）" },
