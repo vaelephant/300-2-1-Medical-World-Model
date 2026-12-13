@@ -61,6 +61,14 @@
       if (value != null) el.textContent = value
     })
 
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria")
+      const value = t(key, mode, mode === "bilingual" ? "en" : mode)
+      if (value == null) return
+      el.setAttribute("aria-label", value)
+      el.setAttribute("title", value)
+    })
+
     const labels = { bilingual: "双语", en: "EN", zh: "中文" }
     const trigger = document.getElementById("mwm-i18n-trigger")
     if (trigger) {

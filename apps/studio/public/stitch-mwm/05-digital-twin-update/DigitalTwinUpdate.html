@@ -127,9 +127,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         
         <a href="/" target="_parent" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change" style="text-decoration:none"><span data-i18n="chrome.studio">Studio</span></a>
 
-        <button id="btn-presentation" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="togglePresentationMode()" class="inline-flex items-center gap-gutter-xs h-7 px-gutter-md bg-light-surface-container text-light-on-surface rounded border border-light-outline-variant font-label text-label-sm hover:bg-light-surface transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-[15px] text-medical-red" aria-hidden="true">smart_display</span>
-          <span data-design-text-token="label-sm" data-i18n="chrome.presentation">Presentation Mode</span>
+        <button id="btn-presentation" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="togglePresentationMode()" aria-label="Presentation Mode" title="Presentation Mode" data-i18n-aria="chrome.presentation" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-medical-red" aria-hidden="true">smart_display</span>
         </button>
 
         <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle fullscreen" onclick="toggleFullscreen()" class="inline-flex items-center justify-center w-7 h-7 rounded bg-light-surface-container text-light-on-surface border border-light-outline-variant hover:bg-light-surface transition-colors duration-state-change">
