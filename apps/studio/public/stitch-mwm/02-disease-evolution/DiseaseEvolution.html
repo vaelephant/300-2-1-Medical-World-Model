@@ -514,27 +514,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     renderMatrixForStep(6);
 
-    let presActive = false;
-    function togglePresentationMode() {
-      presActive = !presActive;
-      document.getElementById('presentation-controller').hidden = !presActive;
-    }
-    function togglePresPlay() {
-      const icon = document.querySelector('#pres-play-btn span');
-      icon.textContent = icon.textContent === 'pause' ? 'play_arrow' : 'pause';
-    }
-    function nextScene() { window.location.href = '../03-future-prediction/FuturePrediction.html'; }
-    function prevScene() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
-    function restartPres() { window.location.href = '../01-patient-journey/PatientJourney.html'; }
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(() => {}); }
-      else { document.exitFullscreen().catch(() => {}); }
-    }
   </script>
 
-
-
-  <script src="../i18n/locales.js"></script>
+  <script src=\"../i18n/locales.js\"></script>
   <script src="../i18n/i18n.js"></script>
+  <script src="../i18n/presentation.js"></script>
 
 </body></html>
