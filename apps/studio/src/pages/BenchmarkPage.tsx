@@ -1,3 +1,4 @@
+import EvaluationOverview from "./EvaluationOverview"
 import BenchmarkJobs from "./BenchmarkJobs"
 import ObservationBenchmark from "./ObservationBenchmark"
 import DynamicsBenchmark from "./DynamicsBenchmark"
@@ -9,6 +10,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { fetchRuns, fetchRun, fetchHistory } from "../lib/api"
 
 type BenchmarkTab =
+  | "overview"
   | "jobs"
   | "observation"
   | "dynamics"
@@ -18,6 +20,7 @@ type BenchmarkTab =
   | "robustness"
 
 const BENCHMARK_TABS = [
+  "overview",
   "jobs",
   "observation",
   "dynamics",
@@ -198,7 +201,7 @@ export default function BenchmarkPage() {
       ) : null}
     </header>
     <nav aria-label="Benchmark sections" className="flex flex-wrap items-center gap-2 border-b border-border pb-2">
-      {(["jobs","dynamics","observation","probability","robustness"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>openTab(t)} className={"px-3 py-2 text-sm rounded-md "+(tab===t?"bg-muted font-semibold":"text-muted-foreground hover:bg-muted/50")}>{({jobs:"Run Benchmark",observation:"Observation",dynamics:"Dynamics",probability:"Uncertainty",robustness:"Robustness"})[t]}</button>)}
+      {(["overview","jobs","dynamics","observation","probability","robustness"] as const).map(t=><button key={t} aria-current={tab===t?"page":undefined} onClick={()=>openTab(t)} className={"px-3 py-2 text-sm rounded-md "+(tab===t?"bg-muted font-semibold":"text-muted-foreground hover:bg-muted/50")}>{({overview:"评估总览",jobs:"Run Benchmark",observation:"Observation",dynamics:"Dynamics",probability:"Uncertainty",robustness:"Robustness"})[t]}</button>)}
       <div className="ml-auto flex items-center gap-2">
         <select aria-label="Legacy Benchmark" className="control text-xs" value={tab==="independent"||tab==="experiments"?tab:""} onChange={e=>{const v=e.target.value;if(v==="independent"||v==="experiments")openTab(v)}}>
           <option value="" disabled>Legacy Benchmark</option>
@@ -207,6 +210,7 @@ export default function BenchmarkPage() {
         </select>
       </div>
     </nav>
+    {tab==="overview"&&<EvaluationOverview/>}
     {tab==="jobs"&&(
       <div className="rounded-md border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
         Recommended path: <span className="text-foreground font-medium">Run Benchmark</span> (Dynamics + temporal trio) → then open{" "}
