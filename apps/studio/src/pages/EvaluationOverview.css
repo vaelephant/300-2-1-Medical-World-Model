@@ -1,0 +1,58 @@
+.ev-sheet {
+  --ev-line: #e7e8ea;
+  --ev-bg: #fff;
+  --ev-muted: #71737a;
+  background: var(--ev-bg);
+  color: #222326;
+  container-type: inline-size;
+  padding: clamp(16px, 2.2vw, 42px);
+  border: 1px solid var(--ev-line);
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.ev-sheet .ev-head, .ev-sheet .ev-tools, .ev-sheet .ev-legend, .ev-sheet .ev-legend span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ev-sheet .ev-head { gap: 18px 4%; padding-bottom: 24px }
+.ev-sheet .ev-head > :first-child { margin-right: auto }
+.ev-sheet small, .ev-sheet footer, .ev-sheet p, .ev-sheet .ev-tools {
+  font-size: 12px;
+  color: var(--ev-muted);
+}
+.ev-sheet strong, .ev-sheet h2 { display: block; font-size: clamp(23px, 2.4cqw, 34px); letter-spacing: -.03em; font-weight: 500; margin: 4px 0 0 }
+.ev-sheet h2 { font-weight: 600 }
+.ev-sheet .ev-tools, .ev-sheet footer { border-top: 1px solid var(--ev-line); padding-top: 20px }
+.ev-sheet h3, .ev-sheet figcaption { color: #222326; font-size: 15px; font-weight: 600; margin: 0 }
+.ev-sheet figcaption span { color: #97999e; margin-right: 12px; font-size: 13px }
+.ev-sheet select, .ev-sheet button {
+  max-width: min(100%, 245px);
+  font: inherit;
+  font-size: 12px;
+  color: #55565a;
+  background: white;
+  border: 1px solid var(--ev-line);
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.ev-sheet button:disabled { opacity: .45 }
+.ev-sheet .ev-legend { margin-left: auto; gap: 8px 18px }
+.ev-sheet .ev-legend span { gap: 7px; overflow-wrap: anywhere }
+.ev-sheet .ev-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 30px 3%; padding: 32px 0 }
+.ev-sheet figure { min-width: 0; margin: 0 }
+.ev-sheet figcaption { margin-bottom: 16px }
+.ev-sheet .recharts-cartesian-axis-tick-value { font-size: 11px; fill: var(--ev-muted) }
+.ev-sheet .ev-bars { min-height: 192px; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; font-size: 12px }
+.ev-sheet .ev-bars > div { display: grid; grid-template-columns: minmax(66px, 26%) 1fr auto; gap: 12px; align-items: center; overflow-wrap: anywhere }
+.ev-sheet .ev-bars > div > div { background: #f1f1f2 }
+.ev-sheet .ev-bars > div > div > div { height: 5px }
+.ev-sheet p { padding: 36px 0 }
+@container (max-width: 880px) {
+  .ev-sheet .ev-grid { grid-template-columns: minmax(0,1fr) }
+  .ev-sheet .ev-legend { width: 100% }
+  .ev-sheet .ev-head > :first-child { width: 100% }
+}
