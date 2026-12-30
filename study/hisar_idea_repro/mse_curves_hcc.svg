@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-label="Train MSE · hier vs flat · hcc-gen n=128">
+<rect width="720" height="420" fill="#ffffff"/>
+<text x="64" y="28" font-family="system-ui,sans-serif" font-size="16" fill="#111">Train MSE · hier vs flat · hcc-gen n=128</text>
+<text x="64" y="44" font-family="system-ui,sans-serif" font-size="11" fill="#666">lower is better · research toy</text>
+<line x1="64" y1="48" x2="64" y2="372" stroke="#333" stroke-width="1.5"/>
+<line x1="64" y1="372" x2="696" y2="372" stroke="#333" stroke-width="1.5"/>
+<line x1="64" y1="372.0" x2="696" y2="372.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="376.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#555">0.336</text>
+<line x1="64" y1="291.0" x2="696" y2="291.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="295.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#555">0.517</text>
+<line x1="64" y1="210.0" x2="696" y2="210.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="214.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#555">0.697</text>
+<line x1="64" y1="129.0" x2="696" y2="129.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="133.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#555">0.878</text>
+<line x1="64" y1="48.0" x2="696" y2="48.0" stroke="#e5e5e5" stroke-width="1"/>
+<text x="56" y="52.0" text-anchor="end" font-family="system-ui,sans-serif" font-size="11" fill="#555">1.058</text>
+<text x="64.0" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#555">1</text>
+<text x="334.9" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#555">4</text>
+<text x="696.0" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#555">8</text>
+<text x="380.0" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#333">epoch</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="64.0,70.3 154.3,76.7 244.6,81.7 334.9,92.2 425.1,114.1 515.4,158.3 605.7,182.5 696.0,182.7"/>
+<circle cx="64.0" cy="70.3" r="3" fill="#2563eb"/>
+<circle cx="154.3" cy="76.7" r="3" fill="#2563eb"/>
+<circle cx="244.6" cy="81.7" r="3" fill="#2563eb"/>
+<circle cx="334.9" cy="92.2" r="3" fill="#2563eb"/>
+<circle cx="425.1" cy="114.1" r="3" fill="#2563eb"/>
+<circle cx="515.4" cy="158.3" r="3" fill="#2563eb"/>
+<circle cx="605.7" cy="182.5" r="3" fill="#2563eb"/>
+<circle cx="696.0" cy="182.7" r="3" fill="#2563eb"/>
+<line x1="576" y1="56" x2="600" y2="56" stroke="#2563eb" stroke-width="2.5"/>
+<text x="606" y="60" font-family="system-ui,sans-serif" font-size="12" fill="#111">hier</text>
+<polyline fill="none" stroke="#ea580c" stroke-width="2.5" points="64.0,78.3 154.3,97.7 244.6,125.9 334.9,171.1 425.1,237.9 515.4,306.5 605.7,324.8 696.0,349.7"/>
+<circle cx="64.0" cy="78.3" r="3" fill="#ea580c"/>
+<circle cx="154.3" cy="97.7" r="3" fill="#ea580c"/>
+<circle cx="244.6" cy="125.9" r="3" fill="#ea580c"/>
+<circle cx="334.9" cy="171.1" r="3" fill="#ea580c"/>
+<circle cx="425.1" cy="237.9" r="3" fill="#ea580c"/>
+<circle cx="515.4" cy="306.5" r="3" fill="#ea580c"/>
+<circle cx="605.7" cy="324.8" r="3" fill="#ea580c"/>
+<circle cx="696.0" cy="349.7" r="3" fill="#ea580c"/>
+<line x1="576" y1="74" x2="600" y2="74" stroke="#ea580c" stroke-width="2.5"/>
+<text x="606" y="78" font-family="system-ui,sans-serif" font-size="12" fill="#111">flat</text>
+</svg>
